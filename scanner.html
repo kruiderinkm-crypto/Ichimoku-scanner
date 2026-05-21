@@ -1983,6 +1983,11 @@ async function scan() {
       // Progress van 10% tot 95% over alle coins
       const pct = 10 + Math.round((idx / coins.length) * 85);
       setProgress(pct);
+    // Start WebSocket vroeg zodra eerste 20 coins geladen zijn
+    if (DATA.length === 20 && !_wsActive) {
+      console.log('[WS] Early start na 20 coins');
+      startPriceStream();
+    }
       const bnSym = getBnSymbol(c.id, c.symbol);
       setStatus('wait', `${c.symbol.toUpperCase()} analyseren (${idx+1}/${coins.length})...`);
       setLtxt(`${c.name} — analyseren (${idx+1}/${coins.length}) · ~${Math.round((coins.length-idx-1)*2.5)}s resterend`);
@@ -3397,13 +3402,36 @@ function doSort(k)   { if(srt.k===k) srt.d=srt.d==='asc'?'desc':'asc'; else{srt.
 function doRefresh() { var el=document.getElementById('selIv'); cd=el?+el.value||300:300; scan(); }
 
 // Auto-refresh timer
+// Als WebSocket actief is: countdown pauzeert — data is al live
+// Alleen Ichimoku candle refresh (scan) is nog nodig, bijv elke 30 min
 setInterval(() => {
   const iv = +document.getElementById('selIv')?.value;
-  if (!iv) { var _tmrEl=document.getElementById('tmr'); if(_tmrEl) _tmrEl.textContent = 'Uit'; return; }
+  const tmrEl = document.getElementById('tmr');
+
+  // WebSocket actief = live data — toon status ipv countdown
+  if (_wsActive) {
+    if (tmrEl) tmrEl.textContent = 'LIVE';
+    // Candle refresh nog steeds nodig voor Ichimoku — maar minder frequent
+    // Gebruik een aparte candle-refresh counter (elke 30 min)
+    if (typeof _candleCd === 'undefined') window._candleCd = 1800;
+    window._candleCd--;
+    if (window._candleCd <= 0) {
+      window._candleCd = 1800;
+      // Alleen candle data refreshen — niet de hele UI
+      scan().then(() => {
+        stopPriceStream();
+        setTimeout(startPriceStream, 2000);
+      });
+    }
+    return;
+  }
+
+  // Geen WebSocket — normale countdown
+  if (!iv) { if (tmrEl) tmrEl.textContent = 'Uit'; return; }
   cd--;
   if (cd <= 0) { cd = iv; scan(); }
   const m = Math.floor(cd/60), s = cd % 60;
-  var _tmrEl=document.getElementById('tmr'); if(_tmrEl) _tmrEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  if (tmrEl) tmrEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
 }, 1000);
 var _selEl=document.getElementById('selIv'); if(_selEl) _selEl.addEventListener('change', function(){ cd=+this.value||300; });
 
@@ -3420,6 +3448,26 @@ let _wsActive = false;    // verbonden?
 let _wsSymbols = [];      // actieve symbolen
 
 // Start WebSocket voor alle coins in DATA
+// Update WebSocket symbolen (bijv. als scan meer coins toevoegt)
+function updatePriceStream() {
+  if (_wsActive && _ws) {
+    // Hoeveel nieuwe symbolen zijn er?
+    const currentSyms = new Set(_wsSymbols);
+    const newSyms = DATA
+      .filter(c => c.bnSymbol && c.exchange !== 'Kraken')
+      .map(c => (c.bnSymbol + 'usdt').toLowerCase())
+      .filter(s => !currentSyms.has(s));
+    if (newSyms.length > 0) {
+      // Herverbind met alle symbolen
+      stopPriceStream();
+      setTimeout(startPriceStream, 300);
+    }
+  } else if (!_wsActive) {
+    startPriceStream();
+  }
+}
+
+
 function startPriceStream() {
   if (_ws) { try { _ws.close(); } catch(e){} _ws = null; }
   if (!DATA || DATA.length === 0) return;
@@ -3551,10 +3599,14 @@ function updatePriceCell(coinId, price, change24h) {
 
 // WebSocket status indicator in de UI
 function setWsStatus(connected) {
-  const el = document.getElementById('wsStatus');
-  if (!el) return;
-  el.title       = connected ? 'Live prijs updates actief' : 'Geen live verbinding';
-  el.style.background = connected ? '#00ffa3' : '#555';
+  // Update alle wsStatus dots (sidebar + header)
+  document.querySelectorAll('#wsStatus').forEach(el => {
+    el.title = connected ? 'Live prijs updates actief' : 'Geen live verbinding';
+    el.style.background = connected ? '#00ffa3' : '#555';
+  });
+  // Update timer display
+  const tmr = document.getElementById('tmr');
+  if (tmr && connected) tmr.textContent = 'LIVE ●';
 }
 
 
@@ -5136,12 +5188,15 @@ if(typeof initBubbleEvents==='function') initBubbleEvents();
 scan()
   .then(async () => {
     if(typeof computeAllProfile2!=="undefined") await computeAllProfile2();
-    render();
+    if (typeof renderCoinList === 'function') renderCoinList(); else render();
     enrichAndRefresh();
     if (typeof runSignalScan === "function" && DATA.length > 0) setTimeout(runSignalScan, 500);
     if (typeof runReversalScan === "function" && DATA.length > 0) setTimeout(runReversalScan, 1000);
+    // Start live prijs stream
+    // WebSocket bijwerken met alle coins (was al gestart na 20 coins)
+    // Herverbind met volledige symbolenlijst
     stopPriceStream();
-    setTimeout(startPriceStream, 2000);
+    setTimeout(startPriceStream, 500);
     fetchMacroData();
   })
   .catch(e => {
