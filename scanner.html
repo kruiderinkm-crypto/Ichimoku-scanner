@@ -2,10 +2,12 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VANTAGE</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+
 :root {
   --ink:    #0d0d0d;
   --ink-1:  #141414;
@@ -188,9 +190,6 @@ body::after {
 
 /* Niet-scanner tabs zijn scrollbaar */
 /* Scanner tab: overflow hidden voor split layout */
-#tab-scanner.active {
-  overflow: hidden;
-}
 /* Scanner tab: full height split layout */
 
 
@@ -368,16 +367,6 @@ body::after {
 }
 
 
-/* ── Tab panes: definitief ── */
-.tab-pane                { display: none !important; }
-.tab-pane.active         { display: flex !important; flex-direction: column; animation: fadeUp .2s ease; }
-#tab-scanner.active      { height: 100%; overflow: hidden; }
-#tab-signals.active,
-#tab-reversal.active,
-#tab-bubbles.active,
-#tab-funding.active,
-#tab-portfolio.active    { flex: 1; overflow-y: auto; padding: 20px 24px 40px; }
-.main-wrap               { display: flex !important; flex-direction: column !important; height: 100vh !important; overflow: hidden !important; }
 
 /* ── TV-stijl filter buttons ── */
 .tv-flt {
@@ -449,76 +438,152 @@ body::after {
 .badge-pulse-green {
   animation: pulse-badge 2s ease-out infinite;
 }
+
+
+/* ══════════════════════════════════════════
+   LAYOUT — bewezen werkende structuur
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* App = sidebar + main naast elkaar, full viewport */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Sidebar: vaste breedte, full hoogte */
+.sidebar {
+  width: 190px;
+  flex-shrink: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: rgba(15,15,15,.97);
+  border-right: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+}
+
+/* Main: vult de rest, flex column */
+.main-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Alle tab-panes zijn verborgen */
+.tab-pane {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Actieve tab-pane wordt zichtbaar */
+.tab-pane.active {
+  display: flex;
+}
+
+/* Scanner: geen padding, overflow hidden voor split */
+#tab-scanner.active {
+  overflow: hidden;
+}
+
+/* Alle andere tabs: scrollbaar met padding */
+#tab-signals.active,
+#tab-reversal.active,
+#tab-bubbles.active,
+#tab-funding.active,
+#tab-portfolio.active,
+#tab-alerts.active {
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+}
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
   <nav class="sidebar">
     <div class="sidebar-brand">
-      <div style="display:flex;align-items:center;gap:10px;padding:2px 0">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <div style="display:flex;align-items:center;gap:10px;padding:16px 14px 12px">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
           <polyline points="6,10 16,26 26,10" stroke="#0dd9c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span style="font-family:'Courier New',monospace;font-size:20px;font-weight:700;letter-spacing:3px;color:#0dd9c4">VANTAGE</span>
+        <span style="font-family:'Courier New',monospace;font-size:16px;font-weight:700;letter-spacing:3px;color:#0dd9c4">VANTAGE</span>
       </div>
     </div>
-    <div class="sidebar-nav">
-      <button class="tab-btn active" onclick="switchTab('scanner',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span>Scanner</button>
-      <button class="tab-btn" onclick="switchTab('signals',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Signals<span id="signalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span></button>
-      <button class="tab-btn" onclick="switchTab('reversal',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span>Reversal<span id="reversalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span></button>
 
-      <button class="tab-btn" onclick="switchTab('bubbles',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="17" r="2"/></svg></span>Bubbles</button>
-      <button class="tab-btn" onclick="switchTab('funding',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Funding Rate</button>
-      <button class="tab-btn" onclick="switchTab('portfolio',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></span>Portfolio</button>
+    <nav class="sidebar-nav" style="flex:1;padding:8px 0">
+      <button class="tab-btn active" onclick="switchTab('scanner',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+        </span>Scanner
+      </button>
+      <button class="tab-btn" onclick="switchTab('signals',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>Signals
+        <span id="signalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('reversal',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </span>Reversal
+        <span id="reversalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('bubbles',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="17" r="2"/></svg>
+        </span>Bubbles
+      </button>
+      <button class="tab-btn" onclick="switchTab('funding',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        </span>Funding Rate
+      </button>
+      <button class="tab-btn" onclick="switchTab('portfolio',this)">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        </span>Portfolio
+      </button>
+    </nav>
 
+    <!-- Sidebar footer: status + timer -->
+    <div style="padding:10px 14px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-3);display:flex;align-items:center;gap:6px">
+      <span id="wsStatus" title="Geen live verbinding" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;flex-shrink:0;transition:background .3s"></span>
+      <span id="scanStatus" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Initialiseren...</span>
+      <span id="tmr" style="flex-shrink:0">—</span>
     </div>
-    <div class="sidebar-foot">
-      <div style="display:flex;align-items:center;gap:6px">
-        <span id="sdot" class="dot wait"></span>
-        <span id="smsg" style="font-family:JetBrains Mono,monospace;font-size:8.5px;color:var(--tx-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Initializing...</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:4px">
-        <span id="stmr" style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">--</span>
-        <button class="btn" onclick="doRefresh()" style="flex:1;font-size:9px;padding:4px 6px">↺ Refresh</button>
-      <button class="btn" onclick="localStorage.removeItem('cg_top100_cache');doRefresh()" title="Cache legen en opnieuw laden" style="font-size:9px;padding:4px 6px">🔄</button>
-      </div>
-      <select id="selIv" onchange="cd=+this.value||300;doRefresh()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-2);padding:4px 6px;border-radius:5px;font-family:JetBrains Mono,monospace;font-size:9px;outline:none;width:100%">
-        <option value="300">Auto 5 min</option><option value="600" selected>Auto 10 min</option><option value="1800">Auto 30 min</option><option value="0">Handmatig</option>
+
+    <div style="padding:8px 14px 14px">
+      <select id="selIv" style="width:100%;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-2);padding:5px 8px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer">
+        <option value="300">Auto 5 min</option>
+        <option value="600" selected>Auto 10 min</option>
+        <option value="1800">Auto 30 min</option>
+        <option value="0">Handmatig</option>
       </select>
     </div>
   </nav>
+
+  <!-- ══ MAIN CONTENT ══ -->
   <div class="main-wrap">
 
-  <header class="hdr">
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <polyline points="6,10 16,26 26,10" stroke="#0dd9c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="brand-text">
-        <h1>Ichimoku Scanner</h1>
-        <p>CoinGecko Top 100 · Binance OHLCV · 7 Timeframes</p>
-      </div>
-    </div>
-    <div class="hdr-r">
-      <div class="live-badge"><span class="dot wait" id="dot"></span><span id="stMsg">Initializing...</span></div>
-      <span id="wsStatus" title="Geen live verbinding" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:6px;flex-shrink:0;transition:background .5s;cursor:help"></span><span class="timer" id="tmr">5:00</span>
-      <button class="btn" id="rbtn" onclick="doRefresh()">⟳ Refresh</button>
-    </div>
-  </header>
-
-  <!-- Toast notifications -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <div class="tab-nav">
-    <button class="tab-btn active" onclick="switchTab('scanner',this)">📊 Scanner</button>
-    <button class="tab-btn" onclick="switchTab('portfolio',this)">💼 Portfolio</button>
-
-  </div>
-
-  <!-- ═══ TAB: SCANNER ═══ -->
-  <div class="tab-pane active" id="tab-scanner">
-
-  <div class="err-box" id="errBox"></div>
+    <!-- ── Tab: Scanner ── -->
+    <div class="tab-pane active" id="tab-scanner">
+<div class="err-box" id="errBox"></div>
 
   <!-- ── TOP BAR: markt info (TradingView stijl) ───────────── -->
   <div id="macroBar" style="display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10px;flex-shrink:0;flex-wrap:wrap">
@@ -621,12 +686,11 @@ body::after {
   </div>
 
   </div><!-- /tab-scanner -->
+    </div>
 
-  <!-- ═══ TAB: PORTFOLIO ═══ -->
-  <!-- ═══ TAB: SIGNALS ═══ -->
-  <div class="tab-pane" id="tab-signals">
-
-    <!-- Header -->
+    <!-- ── Tab: Signals ── -->
+    <div class="tab-pane" id="tab-signals">
+<!-- Header -->
     <div style="margin-bottom:18px">
       <h2 style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">⚡ FLAGSHIP SIGNALS</h2>
       <p style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);line-height:1.7">
@@ -676,10 +740,11 @@ body::after {
     </div>
 
   </div><!-- /tab-signals -->
+    </div>
 
-  <!-- ═══ TAB: REVERSAL ═══ -->
-  <div class="tab-pane" id="tab-reversal">
-    <div style="margin-bottom:18px">
+    <!-- ── Tab: Reversal ── -->
+    <div class="tab-pane" id="tab-reversal">
+<div style="margin-bottom:18px">
       <h2 style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">⚠️ REVERSAL</h2>
       <p style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);line-height:1.7">
         Structurele niveaus + RSI divergentie · 1D en 1W · Awareness only<br>
@@ -716,10 +781,11 @@ body::after {
       </div>
     </div>
   </div><!-- /tab-reversal -->
+    </div>
 
-  <!-- ═══ TAB: BUBBLES ═══ -->
-  <div class="tab-pane" id="tab-bubbles">
-    <!-- Controls row -->
+    <!-- ── Tab: Bubbles ── -->
+    <div class="tab-pane" id="tab-bubbles">
+<!-- Controls row -->
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <!-- TF buttons -->
       <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px">
@@ -761,12 +827,11 @@ body::after {
       box-shadow:0 8px 40px rgba(0,0,0,.8);backdrop-filter:blur(20px)">
     </div>
   </div><!-- /tab-bubbles -->
+    </div>
 
-
-  <!-- ═══ TAB: FUNDING RATE HEATMAP ═══ -->
-  <div class="tab-pane" id="tab-funding">
-
-    <!-- Controls -->
+    <!-- ── Tab: Funding ── -->
+    <div class="tab-pane" id="tab-funding">
+<!-- Controls -->
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
       <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700">Financieringstarief Hittekaart</div>
       <!-- Exchange selector -->
@@ -971,10 +1036,153 @@ body::after {
 
   </div>
   </div><!-- /tab-portfolio -->
+    </div>
 
-  <!-- ═══ TAB: ALERTS ═══ -->
-  <div class="tab-pane" id="tab-alerts">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px">
+    <!-- ── Tab: Portfolio ── -->
+    <div class="tab-pane">
+<div id="portDashboard">
+
+    <!-- ── HEADER: Total Worth ── -->
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+      <div>
+        <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">Totale Waarde</div>
+        <div style="font-family:Syne,sans-serif;font-size:36px;font-weight:800;color:var(--tx-1);line-height:1" id="portTotalVal">–</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+          <span id="portDelta" style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:600">–</span>
+          <span id="portDeltaPct" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">–</span>
+          <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">All Time</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" onclick="resetAndReload()" style="font-size:9px;padding:5px 12px">↺ Reset</button>
+        <button class="btn" onclick="clearPortfolio()" style="font-size:9px;padding:5px 12px">🗑 Wis</button>
+        <button class="analyse-btn" id="analyseBtn" onclick="runAnalysis()" disabled>✦ Analyseer</button>
+      </div>
+    </div>
+
+    <!-- ── MAIN GRID ── -->
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+
+      <!-- LEFT: Assets table -->
+      <div>
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;backdrop-filter:blur(10px)">
+
+          <!-- Assets header -->
+          <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <span style="font-family:Syne,sans-serif;font-size:14px;font-weight:700">Assets</span>
+              <span id="portAssetsVal" style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--tx-3);margin-left:10px">–</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <!-- Manual add -->
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="manSymbol" placeholder="BTC" style="width:56px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none" oninput="this.value=this.value.toUpperCase()">
+                <input id="manAmount" placeholder="Aantal" type="number" style="width:80px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
+                <input id="manAvgBuy" placeholder="Avg Buy $" type="number" style="width:90px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
+                <button class="btn" onclick="addManual()" style="padding:5px 10px;font-size:10px">+ Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assets table -->
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;min-width:600px">
+              <thead>
+                <tr style="background:var(--ink-2)">
+                  <th style="padding:10px 20px;text-align:left;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Naam</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Aantal</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">24H</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Prijs</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Totaal</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Gem. Aankoop</th>
+                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">P&L</th>
+                  <th style="padding:10px 12px;text-align:center;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Ichimoku</th>
+                  <th style="padding:10px 12px;border-bottom:1px solid var(--line)"></th>
+                </tr>
+              </thead>
+              <tbody id="portAssetsBody">
+                <tr><td colspan="9" style="text-align:center;padding:40px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">Portfolio laden...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AI Analysis -->
+        <div class="ai-section" id="aiSection" style="display:none">
+          <div class="ai-head">
+            <h3>✦ AI Analyse &amp; Aanbevelingen <span class="ai-badge">Claude AI</span></h3>
+            <button class="btn" onclick="runAnalysis()" style="font-size:9px;padding:4px 10px">↻ Heranalyseer</button>
+          </div>
+          <div class="ai-body" id="aiBody">
+            <div class="ai-loading"><div class="ai-sp"></div>Analyse wordt uitgevoerd...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Donut chart + stats -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- Donut chart -->
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)">
+          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:16px">Allocatie</div>
+          <div style="display:flex;justify-content:center;margin-bottom:16px">
+            <div style="position:relative;width:180px;height:180px">
+              <svg id="donutSvg" width="180" height="180" viewBox="0 0 180 180"></svg>
+              <div id="donutCenter" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+                <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totaal</div>
+                <div id="donutTotal" style="font-family:Syne,sans-serif;font-size:14px;font-weight:800;color:var(--tx-1)">–</div>
+              </div>
+            </div>
+          </div>
+          <!-- Legend -->
+          <div id="donutLegend" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <!-- Stats -->
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
+          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:14px">Overzicht</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Posities</span>
+              <span id="statCount" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totale P&L</span>
+              <span id="statTotalPnl" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Beste positie</span>
+              <span id="statBest" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bull)">–</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0">
+              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Slechtste positie</span>
+              <span id="statWorst" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bear)">–</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doelprijs calculator -->
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
+          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:12px">🎯 Doelprijs Calculator</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <select id="calcCoin" onchange="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
+              <option value="">Selecteer coin</option>
+            </select>
+            <input type="number" id="calcTarget" placeholder="Doelprijs in $" oninput="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
+            <div class="calc-result" id="calcResult" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-2);line-height:1.8"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+  </div><!-- /tab-portfolio -->
+    </div>
+
+    <!-- ── Tab: Alerts (verborgen) ── -->
+    <div class="tab-pane" id="tab-alerts">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px">
       <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)">
         <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:16px">🔔 Nieuwe Alert</div>
         <div style="display:flex;flex-direction:column;gap:10px">
@@ -1028,9 +1236,12 @@ body::after {
       <div id="alertHistory"><div class="empty-state" style="padding:28px 20px"><div class="em-icon" style="font-size:26px">📭</div><p>Geen alerts getriggerd</p></div></div>
     </div>
   </div><!-- /tab-alerts -->
+    </div>
 
   </div><!-- /main-wrap -->
 </div><!-- /app -->
+
+<!-- Modal overlay -->
 <div class="ov" id="overlay" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal">
     <div class="mh">
@@ -1042,6 +1253,7 @@ body::after {
 </div>
 
 <script>
+
 // ═══════════════════════════════════════════════════════════
 // CONSTANTS
 // ═══════════════════════════════════════════════════════════
@@ -7162,796 +7374,7 @@ function renderReversalTab() {
 }
 
 
+
 </script>
-</body>
-</html>.content { flex:1; overflow:hidden; display:flex; flex-direction:column; min-height:0; }<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VANTAGE</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --ink:    #0d0d0d;
-  --ink-1:  #141414;
-  --ink-2:  #1a1a1a;
-  --ink-3:  #222222;
-  --ink-4:  #2a2a2a;
-  --line:   rgba(255,255,255,.07);
-  --line-2: rgba(255,255,255,.11);
-  --tx-1: #f0f0f0;
-  --tx-2: #909090;
-  --tx-3: #555555;
-  --bull:    #05f5a0;
-  --bull-d:  rgba(5,245,160,.15);
-  --bull-bg: rgba(5,245,160,.06);
-  --bear:    #ff3860;
-  --bear-d:  rgba(255,56,96,.15);
-  --bear-bg: rgba(255,56,96,.06);
-  --neut:    #f5a623;
-  --neut-d:  rgba(245,166,35,.15);
-  --neut-bg: rgba(245,166,35,.06);
-  --acc:    #0dd9c4;
-  --acc-2:  #00e5cc;
-  --acc-3:  #7ffff0;
-  --acc-d:  rgba(13,217,196,.18);
-  --warn:   #ff6b35;
-  --glass:        rgba(20,20,20,.75);
-  --glass-border: rgba(255,255,255,.07);
-  --glass-hover:  rgba(20,24,40,.85);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,.4);
-  --shadow-md: 0 4px 24px rgba(0,0,0,.5);
-  --shadow-lg: 0 8px 48px rgba(0,0,0,.6);
-  /* legacy aliases so old JS class refs still work */
-  --bg-0:var(--ink); --bg-1:var(--ink-1); --bg-2:var(--ink-2);
-  --bg-3:var(--ink-3); --bg-4:var(--ink-4);
-  --brd:var(--line-2);
-  --t1:var(--tx-1); --t2:var(--tx-2); --t3:var(--tx-3);
-  --acc2:var(--acc-2); --acc-d:rgba(13,217,196,.18);
-}
-
-*{margin:0;padding:0;box-sizing:border-box}
-::selection{background:var(--acc-d);color:var(--tx-1)}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:var(--ink-1)}
-::-webkit-scrollbar-thumb{background:var(--ink-4);border-radius:3px}
-::-webkit-scrollbar-thumb:hover{background:var(--acc)}
-
-body {
-  background: var(--ink);
-  color: var(--tx-1);
-  font-family: 'Syne', sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* Animated dot-grid background */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, black 30%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-  animation: bgDrift 30s linear infinite;
-}
-@keyframes bgDrift { to { background-position: 32px 32px; } }
-
-/* Glow orbs */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 55% 45% at 10% -5%,  rgba(91,106,242,.14) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 35% at 90% 95%,   rgba(5,245,160,.07)  0%, transparent 55%),
-    radial-gradient(ellipse 30% 25% at 60% 40%,   rgba(255,56,96,.03)  0%, transparent 60%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.app { display:flex; height:100vh; overflow:hidden; }
-.sidebar { width:190px; flex-shrink:0; background:rgba(15,15,15,.97); border-right:1px solid var(--line-2); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:200; }
-.sidebar-brand { display:flex; align-items:center; gap:10px; padding:18px 14px 14px; border-bottom:1px solid var(--line); }
-.sidebar-brand .logo { display:none; }
-.sbtext h1 { font-family:Syne,sans-serif;font-size:13px;font-weight:800;background:linear-gradient(120deg,var(--tx-1) 60%,var(--acc-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
-.sbtext p  { font-family:JetBrains Mono,monospace;font-size:7px;color:var(--tx-3);letter-spacing:2px;text-transform:uppercase;margin-top:1px; }
-.sidebar-nav { display:flex;flex-direction:column;padding:8px 6px;gap:1px;flex:1; }
-.sidebar-nav .tab-btn { display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:12px;text-align:left;width:100%; }
-.sidebar-nav .tab-icon { font-size:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
-.sidebar-foot { padding:10px 10px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px; }
-.main-wrap { flex:1;min-width:0;padding:20px 24px 48px;overflow-x:hidden; }
-.hdr { display:none!important; }
-.tab-nav { display:none!important; }
-.bubble-tf { padding:5px 14px;border-radius:7px;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--tx-3);transition:all .18s; }
-.bubble-tf.on { background:var(--ink-4);color:var(--tx-1); }
-@media(max-width:860px){ .app { display:flex; height:100vh; overflow:hidden; } .sidebar{width:100%;height:auto;position:relative;} .sidebar-brand,.sidebar-foot{display:none;} .sidebar-nav{flex-direction:row;padding:4px;flex-wrap:wrap;} .sidebar-nav .tab-btn{padding:6px 10px;font-size:10px;} .main-wrap{padding:10px 12px 32px;} }
-
-/* ── HEADER ── */
-.hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 28px;
-  border-bottom: 1px solid var(--line-2);
-  margin: 0 -28px 28px;
-  flex-wrap: wrap;
-  gap: 14px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(2,3,8,.88);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-}
-
-.brand { display: flex; align-items: center; gap: 12px; }
-
-.logo {
-  width: 38px; height: 38px;
-  background: linear-gradient(135deg, var(--acc), var(--acc-2));
-  border-radius: 10px;
-  display: grid; place-items: center;
-  font-size: 17px; font-weight: 700; color: #fff;
-  box-shadow: 0 0 28px rgba(13,217,196,.35), var(--shadow-sm);
-  flex-shrink: 0;
-}
-
-.brand-text h1 {
-  font-family: 'Syne', sans-serif;
-  font-size: 17px; font-weight: 800; letter-spacing: -.3px;
-  background: linear-gradient(120deg, var(--tx-1) 60%, var(--acc-2));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.brand-text p {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8.5px; color: var(--tx-3); letter-spacing: 2.5px; text-transform: uppercase; margin-top: 2px;
-}
-
-.hdr-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-.live-badge {
-  display: flex; align-items: center; gap: 7px;
-  padding: 5px 13px;
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 20px; backdrop-filter: blur(10px);
-  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tx-3);
-}
-
-.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-.dot.on   { background: var(--bull); box-shadow: 0 0 8px var(--bull); animation: pulse 2s infinite; }
-.dot.wait { background: var(--neut); animation: pulse .7s infinite; }
-.dot.err  { background: var(--bear); box-shadow: 0 0 8px var(--bear); }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
-
-.timer { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--tx-3); min-width: 34px; text-align: center; letter-spacing: 1px; }
-
-/* ── BUTTONS ── */
-.btn {
-  background: var(--glass); border: 1px solid var(--glass-border);
-  color: var(--tx-2); padding: 6px 14px; border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
-  cursor: pointer; transition: all .18s; letter-spacing: .3px; backdrop-filter: blur(8px);
-}
-.btn:hover { border-color: var(--acc); color: var(--tx-1); background: rgba(13,217,196,.1); box-shadow: 0 0 12px rgba(13,217,196,.12); }
-.btn:disabled { opacity: .3; cursor: not-allowed; }
-
-/* ── TABS ── */
-.tab-nav {
-  display: flex; gap: 2px; margin-bottom: 22px;
-  padding: 3px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 11px; width: fit-content;
-}
-.tab-btn {
-  padding: 8px 22px; border-radius: 9px;
-  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600;
-  cursor: pointer; border: none; background: transparent; color: var(--tx-3); transition: all .18s;
-}
-.tab-btn:hover { color: var(--tx-2); }
-.tab-btn.active { background: var(--ink-4); color: var(--tx-1); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.05); }
-
-@keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
-
-/* ── CONFIG ── */
-.cfg { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
-.cg {
-  display: flex; align-items: center; gap: 7px;
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 8px; padding: 5px 11px; backdrop-filter: blur(8px);
-}
-.cg label { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
-.cg input, .cg select {
-  background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--tx-1);
-  padding: 3px 7px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none; transition: border-color .15s;
-}
-.cg input { width: 48px; } .cg select { width: auto; }
-.cg input:focus, .cg select:focus { border-color: var(--acc); }
-
-/* ── INFO BAR ── */
-.info-bar span { color: var(--acc-2); }
-
-/* ── SUMMARY CARDS ── */
-.summ { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.sc {
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
-  backdrop-filter: blur(10px); transition: all .2s; cursor: default;
-}
-.sc:hover { border-color: var(--line-2); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.sc .ic {
-  width: 36px; height: 36px; border-radius: 9px;
-  display: grid; place-items: center; font-size: 15px; font-weight: 700; font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
-}
-.sc.tot .ic { background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); }
-.sc.bull .ic { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.sc.bear .ic { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.sc.neut .ic { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.sc .num { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; line-height: 1; }
-.sc .lbl { font-size: 10.5px; color: var(--tx-3); margin-top: 2px; }
-
-/* ── FILTERS ── */
-.flt {
-  display: flex; gap: 2px; margin-bottom: 14px;
-  background: var(--ink-2); padding: 3px; border-radius: 9px; border: 1px solid var(--line); width: fit-content;
-}
-.ft {
-  padding: 5px 16px; border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
-  cursor: pointer; border: none; background: transparent; color: var(--tx-3); transition: all .18s; text-transform: uppercase; letter-spacing: .5px;
-}
-.ft:hover { color: var(--tx-2); }
-.ft.on { background: var(--ink-4); color: var(--tx-1); box-shadow: var(--shadow-sm); }
-
-/* ── TABLE ── */
-.tw {
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); box-shadow: var(--shadow-md);
-}
-.ts { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 1200px; }
-
-thead th {
-  position: sticky; top: 0;
-  background: rgba(20,20,20,.95);
-  padding: 11px 10px; text-align: left;
-  font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700;
-  color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px;
-  border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: pointer; user-select: none; transition: color .15s;
-}
-thead th:hover { color: var(--tx-2); }
-thead th.sorted { color: var(--acc-2); }
-thead th:nth-child(5) { border-left: 1px solid var(--line); }
-thead th:nth-child(12) { border-left: 1px solid var(--line); }
-
-tbody tr { border-bottom: 1px solid rgba(255,255,255,.028); transition: background .1s; cursor: pointer; }
-tbody tr:hover { background: rgba(255,255,255,.028); }
-tbody tr:last-child { border-bottom: none; }
-
-td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align: middle; }
-
-.cr { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); width: 20px; text-align: right; }
-.cc { display: flex; align-items: center; gap: 9px; }
-.ci { width: 27px; height: 27px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; box-shadow: 0 0 0 1px var(--line); }
-.cn { font-weight: 600; font-size: 13px; }
-.cs { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); text-transform: uppercase; letter-spacing: .4px; }
-.pr { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12.5px; }
-.ch { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 11px; }
-.ch.up { color: var(--bull); } .ch.dn { color: var(--bear); }
-
-/* ── PILLS ── */
-.pill {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 7px; border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: .8px;
-  transition: box-shadow .15s;
-}
-.pill.bullish { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.pill.bullish:hover { box-shadow: 0 0 14px rgba(5,245,160,.25); }
-.pill.bearish { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.pill.bearish:hover { box-shadow: 0 0 14px rgba(255,56,96,.25); }
-.pill.neutral { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.pill.nodata { background: rgba(255,255,255,.03); color: var(--tx-3); border: 1px solid var(--line); }
-.pd { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
-.pill.bullish .pd { background: var(--bull); box-shadow: 0 0 4px var(--bull); }
-.pill.bearish .pd { background: var(--bear); box-shadow: 0 0 4px var(--bear); }
-.pill.neutral .pd { background: var(--neut); }
-
-/* ── SCORE ── */
-.sw { display: flex; align-items: center; gap: 7px; }
-.st { width: 48px; height: 3px; background: var(--ink-3); border-radius: 2px; overflow: hidden; }
-.sf { height: 100%; border-radius: 2px; transition: width .4s; }
-.sn { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; min-width: 24px; }
-
-/* ── LOADER ── */
-.ld { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; gap: 20px; }
-.ld.show { display: flex; }
-
-.sp {
-  width: 42px; height: 42px; position: relative;
-}
-.sp::before, .sp::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid transparent;
-}
-.sp::before { inset: 0; border-top-color: var(--acc); animation: spin .85s linear infinite; }
-.sp::after { inset: 7px; border-right-color: var(--bull); animation: spin .65s linear infinite reverse; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.lt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--tx-3); text-align: center; letter-spacing: .3px; }
-
-.prog-track { height: 2px; background: var(--ink-3); border-radius: 1px; overflow: hidden; width: 280px; max-width: 90%; }
-.prog-fill { height: 100%; background: linear-gradient(90deg, var(--acc), var(--bull)); border-radius: 1px; transition: width .3s; }
-
-/* ── ERROR ── */
-.err-box {
-  background: rgba(255,56,96,.06); border: 1px solid rgba(255,56,96,.2);
-  border-radius: 9px; padding: 10px 14px; margin-bottom: 14px;
-  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--bear); display: none;
-}
-
-/* ── MODAL ── */
-.ov { display: none; position: fixed; inset: 0; background: rgba(2,3,8,.82); backdrop-filter: blur(14px); z-index: 999; place-items: center; }
-.ov.open { display: grid; animation: fadeIn .2s ease; }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-
-.modal {
-  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 18px;
-  padding: 26px; max-width: 1100px; width: 96%; max-height: 95vh; overflow-y: auto;
-  box-shadow: var(--shadow-lg); animation: slideUp .22s ease;
-}
-@keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
-
-.mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-.mh h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-.mh h2 img { width: 26px; height: 26px; border-radius: 50%; }
-.mx { background: none; border: none; color: var(--tx-3); font-size: 19px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all .15s; line-height: 1; }
-.mx:hover { background: var(--ink-4); color: var(--tx-1); }
-
-.mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; margin-bottom: 18px; }
-.tfc { background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 13px 8px; text-align: center; transition: transform .2s; }
-.tfc:hover { transform: translateY(-2px); }
-.tfc.bullish { border-color: var(--bull-d); background: rgba(5,245,160,.04); }
-.tfc.bearish { border-color: var(--bear-d); background: rgba(255,56,96,.04); }
-.tfc.neutral { border-color: var(--neut-d); }
-.tfl { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 7px; }
-.tfv { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-.tfscore { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--tx-3); }
-.ds { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-.dt { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
-.dr { display: flex; justify-content: space-between; padding: 5px 0; font-size: 11.5px; border-bottom: 1px solid rgba(255,255,255,.03); }
-.dr:last-child { border-bottom: none; }
-.dr .k { color: var(--tx-3); } .dr .v { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-.sl { display: flex; flex-wrap: wrap; gap: 5px; }
-.sg { padding: 3px 9px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 500; background: var(--ink-4); border: 1px solid var(--line); color: var(--tx-2); }
-.sg.pos { color: var(--bull); border-color: var(--bull-d); background: var(--bull-bg); }
-.sg.neg { color: var(--bear); border-color: var(--bear-d); background: var(--bear-bg); }
-
-/* ── PORTFOLIO ── */
-.port-layout { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
-@media(max-width:1100px) { .port-layout { grid-template-columns: 1fr; } }
-
-.upload-zone {
-  background: var(--glass); border: 1.5px dashed var(--line-2); border-radius: 12px;
-  padding: 22px 18px; text-align: center; cursor: pointer; transition: all .2s; position: relative; backdrop-filter: blur(8px);
-}
-.upload-zone:hover, .upload-zone.drag { border-color: var(--acc); background: rgba(91,106,242,.06); box-shadow: 0 0 24px rgba(13,217,196,.1); }
-.upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.upload-icon { font-size: 26px; margin-bottom: 8px; }
-.upload-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-.upload-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tx-3); }
-.upload-preview { width: 100%; border-radius: 8px; margin-top: 12px; max-height: 160px; object-fit: cover; display: none; }
-
-.port-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.pstat { background: var(--ink-3); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; }
-.pstat-label { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
-.pstat-val { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
-.pstat-val.pos { color: var(--bull); } .pstat-val.neg { color: var(--bear); }
-
-.holdings-wrap { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); box-shadow: var(--shadow-md); }
-.holdings-head { padding: 13px 17px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.02); }
-.holdings-head h3 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
-
-.htable { width: 100%; border-collapse: collapse; }
-.htable th { background: var(--ink-2); padding: 9px 13px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; font-weight: 700; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid var(--line); }
-.htable td { padding: 11px 13px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,.03); vertical-align: middle; }
-.htable tr:last-child td { border-bottom: none; }
-.htable tbody tr:hover td { background: rgba(255,255,255,.02); }
-.alloc-bar-wrap { display: flex; align-items: center; gap: 7px; }
-.alloc-bar { height: 3px; border-radius: 2px; min-width: 3px; transition: width .3s; }
-.alloc-pct { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tx-3); min-width: 34px; }
-
-.ai-section { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; margin-top: 14px; backdrop-filter: blur(10px); box-shadow: var(--shadow-md); }
-.ai-head { padding: 13px 17px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: rgba(91,106,242,.04); }
-.ai-head h3 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.ai-badge { padding: 2px 9px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 600; background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); letter-spacing: .5px; }
-.ai-body { padding: 16px; }
-.ai-loading { display: flex; align-items: center; gap: 10px; padding: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--tx-3); }
-.ai-sp { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--acc); border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0; }
-
-.reco-grid { display: grid; gap: 9px; }
-.reco-card { background: var(--ink-3); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; border-left: 3px solid var(--line); transition: transform .18s; }
-.reco-card:hover { transform: translateX(3px); }
-.reco-card.buy { border-left-color: var(--bull); }
-.reco-card.sell { border-left-color: var(--bear); }
-.reco-card.rotate { border-left-color: var(--acc); }
-.reco-card.hold { border-left-color: var(--neut); }
-.reco-card.warning { border-left-color: var(--warn); }
-.reco-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
-.reco-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; }
-.reco-tag { padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700; letter-spacing: .5px; }
-.reco-tag.buy { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.reco-tag.sell { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.reco-tag.rotate { background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); }
-.reco-tag.hold { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.reco-tag.warning { background: rgba(255,107,53,.08); color: var(--warn); border: 1px solid rgba(255,107,53,.2); }
-.reco-body { font-size: 12px; color: var(--tx-2); line-height: 1.65; }
-.reco-meta { margin-top: 9px; display: flex; gap: 5px; flex-wrap: wrap; }
-.reco-chip { padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; background: var(--ink-4); border: 1px solid var(--line); color: var(--tx-3); }
-
-.del-btn { background: none; border: none; color: var(--tx-3); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 12px; transition: color .15s; }
-.del-btn:hover { color: var(--bear); }
-
-.analyse-btn {
-  background: linear-gradient(135deg, var(--acc), var(--acc-2)); border: none; color: #fff;
-  padding: 8px 17px; border-radius: 8px;
-  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
-  cursor: pointer; transition: all .2s; box-shadow: 0 0 24px rgba(91,106,242,.3); letter-spacing: .2px;
-}
-.analyse-btn:hover { transform: translateY(-1px); box-shadow: 0 0 40px rgba(91,106,242,.45); }
-.analyse-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
-
-.empty-state { text-align: center; padding: 48px 20px; color: var(--tx-3); }
-.empty-state .em-icon { font-size: 38px; margin-bottom: 10px; opacity: .4; }
-.empty-state p { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .3px; }
-
-#krakenStatus code { color: var(--acc-2); }
-
-@media(max-width:768px) {
-  .app { display:flex; height:100vh; overflow:hidden; }
-  .hdr { margin: 0 -12px 22px; padding: 14px 12px; }
-  .summ { grid-template-columns: repeat(2,1fr); }
-  .cfg { flex-direction: column; align-items: flex-start; }
-}
-
-/* ── HEATMAP VIEW ── */
-.view-toggle { display:flex; gap:2px; margin-bottom:14px; background:var(--ink-2); padding:3px; border-radius:9px; border:1px solid var(--line); width:fit-content; }
-.vt { padding:5px 14px; border-radius:7px; font-family:JetBrains Mono,monospace; font-size:9.5px; font-weight:600; cursor:pointer; border:none; background:transparent; color:var(--tx-3); transition:all .18s; letter-spacing:.5px; }
-.vt:hover { color:var(--tx-2); }
-.vt.on { background:var(--ink-4); color:var(--tx-1); box-shadow:var(--shadow-sm); }
-
-.heatmap-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:6px; }
-.hm-cell {
-  background:var(--glass); border:1px solid var(--glass-border);
-  border-radius:10px; padding:10px 8px; text-align:center;
-  cursor:pointer; transition:all .18s; backdrop-filter:blur(8px);
-  position:relative; overflow:hidden;
-}
-.hm-cell::before { content:''; position:absolute; inset:0; opacity:0; transition:opacity .18s; border-radius:10px; }
-.hm-cell:hover::before { opacity:1; }
-.hm-cell.bull::before { background:rgba(5,245,160,.06); }
-.hm-cell.bear::before { background:rgba(255,56,96,.06); }
-.hm-cell.neut::before { background:rgba(245,166,35,.04); }
-.hm-cell:hover { transform:translateY(-2px); box-shadow:var(--shadow-sm); }
-.hm-coin { font-weight:700; font-size:12px; margin-bottom:4px; }
-.hm-price { font-family:JetBrains Mono,monospace; font-size:9px; color:var(--tx-3); margin-bottom:6px; }
-.hm-bars { display:flex; gap:2px; justify-content:center; align-items:flex-end; height:20px; }
-.hm-bar { width:8px; border-radius:2px 2px 0 0; transition:height .3s; }
-.hm-score { font-family:Syne,sans-serif; font-size:11px; font-weight:700; margin-top:4px; }
-
-/* ── CONFLUENCE FILTER ── */
-.confluence-bar {
-  display:flex; align-items:center; gap:10px;
-  background:rgba(91,106,242,.06); border:1px solid rgba(91,106,242,.15);
-  border-radius:9px; padding:8px 14px; margin-bottom:14px;
-  font-family:JetBrains Mono,monospace; font-size:10px; color:var(--tx-3);
-  flex-wrap:wrap;
-}
-.confluence-bar label { color:var(--acc-2); font-weight:600; }
-.confluence-bar select {
-  background:var(--ink-3); border:1px solid var(--line); color:var(--tx-1);
-  padding:3px 8px; border-radius:5px; font-family:JetBrains Mono,monospace; font-size:10px; outline:none;
-}
-.conf-badge { background:var(--acc-d); color:var(--acc-2); padding:2px 8px; border-radius:4px; font-weight:700; }
-
-/* ── ALERTS ── */
-.alert-bar {
-  display:flex; align-items:center; gap:10px;
-  background:var(--glass); border:1px solid var(--glass-border);
-  border-radius:9px; padding:8px 14px; margin-bottom:14px;
-  font-family:JetBrains Mono,monospace; font-size:10px; color:var(--tx-3);
-  flex-wrap:wrap;
-}
-.alert-badge {
-  display:inline-flex; align-items:center; gap:5px;
-  background:rgba(5,245,160,.08); border:1px solid var(--bull-d);
-  color:var(--bull); padding:2px 8px; border-radius:4px; font-size:9.5px; font-weight:700;
-  animation:alertPop .3s ease;
-}
-@keyframes alertPop { from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
-.alert-dot { width:5px; height:5px; border-radius:50%; background:var(--bull); box-shadow:0 0 6px var(--bull); animation:pulse 1s infinite; }
-.alert-dot.bear { background:var(--bear); box-shadow:0 0 6px var(--bear); }
-
-/* ── SCORE HISTORY SPARKLINES ── */
-.spark { display:inline-flex; align-items:flex-end; gap:1px; height:16px; }
-.spark-bar { width:3px; border-radius:1px; transition:height .3s; }
-
-/* ── KEYBOARD SHORTCUTS HINT ── */
-.kbd-hint { display:flex; gap:12px; flex-wrap:wrap; padding:6px 0; margin-bottom:10px; }
-.kbd { display:inline-flex; align-items:center; gap:4px; font-family:JetBrains Mono,monospace; font-size:9px; color:var(--tx-3); }
-.key { background:var(--ink-3); border:1px solid var(--line-2); border-radius:3px; padding:1px 5px; font-size:8.5px; color:var(--tx-2); }
-
-/* ── SEARCH BAR ── */
-.search-wrap { position:relative; margin-bottom:14px; }
-.search-input {
-  width:100%; max-width:260px;
-  background:var(--glass); border:1px solid var(--glass-border);
-  color:var(--tx-1); padding:7px 14px 7px 34px; border-radius:8px;
-  font-family:JetBrains Mono,monospace; font-size:11px; outline:none;
-  transition:border-color .18s; backdrop-filter:blur(8px);
-}
-.search-input:focus { border-color:var(--acc); }
-.search-input::placeholder { color:var(--tx-3); }
-.search-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--tx-3); font-size:13px; pointer-events:none; }
-
-/* ── EXPORT BUTTON ── */
-.export-btn {
-  background:var(--glass); border:1px solid var(--glass-border);
-  color:var(--tx-2); padding:6px 12px; border-radius:7px;
-  font-family:JetBrains Mono,monospace; font-size:9.5px; font-weight:500;
-  cursor:pointer; transition:all .18s; backdrop-filter:blur(8px);
-}
-.export-btn:hover { border-color:var(--acc); color:var(--tx-1); }
-
-/* ── PORTFOLIO P&L CHART ── */
-.pnl-chart-wrap {
-  background:var(--glass); border:1px solid var(--glass-border);
-  border-radius:12px; padding:14px 16px; margin-top:10px; backdrop-filter:blur(8px);
-}
-.pnl-chart-title { font-family:JetBrains Mono,monospace; font-size:8px; color:var(--tx-3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
-.pnl-svg { width:100%; height:60px; }
-
-/* ── RISK SCORE ── */
-.risk-wrap { background:var(--glass); border:1px solid var(--glass-border); border-radius:10px; padding:12px 14px; margin-top:8px; }
-.risk-label { font-family:JetBrains Mono,monospace; font-size:8px; color:var(--tx-3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px; }
-.risk-bar-outer { height:6px; background:var(--ink-3); border-radius:3px; overflow:hidden; }
-.risk-bar-inner { height:100%; border-radius:3px; transition:width .5s; }
-.risk-score-val { font-family:Syne,sans-serif; font-size:18px; font-weight:800; margin-top:4px; }
-
-/* ── TARGET PRICE CALCULATOR ── */
-.calc-wrap { background:var(--ink-3); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:8px; }
-.calc-title { font-family:JetBrains Mono,monospace; font-size:8px; color:var(--tx-3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
-.calc-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-.calc-row select, .calc-row input {
-  background:var(--ink-4); border:1px solid var(--line); color:var(--tx-1);
-  padding:5px 8px; border-radius:5px; font-family:JetBrains Mono,monospace; font-size:11px; outline:none; flex:1; min-width:80px;
-}
-.calc-result { margin-top:8px; font-family:JetBrains Mono,monospace; font-size:11px; color:var(--tx-2); line-height:1.8; }
-.calc-result .pos { color:var(--bull); font-weight:700; }
-.calc-result .neg { color:var(--bear); font-weight:700; }
-
-/* ── NOTIFICATION TOAST ── */
-.toast-container { position:fixed; top:72px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
-.toast {
-  background:var(--ink-2); border:1px solid var(--line-2);
-  border-radius:10px; padding:12px 16px; min-width:260px; max-width:340px;
-  box-shadow:var(--shadow-lg); pointer-events:all;
-  animation:toastIn .3s ease;
-  border-left:3px solid var(--acc);
-}
-.toast.bull { border-left-color:var(--bull); }
-.toast.bear { border-left-color:var(--bear); }
-@keyframes toastIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
-@keyframes toastOut { from{transform:translateX(0);opacity:1} to{transform:translateX(120%);opacity:0} }
-.toast-title { font-family:Syne,sans-serif; font-size:12px; font-weight:700; margin-bottom:3px; }
-.toast-body { font-family:JetBrains Mono,monospace; font-size:10px; color:var(--tx-3); }
-
-/* ── SIGNALS TAB ── */
-.sig-ft {
-  padding:5px 12px; border-radius:6px;
-  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600;
-  cursor:pointer; border:none; background:transparent; color:var(--tx-3); transition:all .15s;
-}
-.sig-ft:hover { color:var(--tx-2); }
-.sig-ft.active { background:var(--ink-4); color:var(--tx-1); }
-
-.sig-card {
-  background:var(--ink-2);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:16px 20px;
-  cursor:pointer;
-  transition:all .18s;
-}
-.sig-card:hover { border-color:var(--line-2); background:var(--ink-3); }
-.sig-card.long  { border-left:3px solid #00ffa3; }
-.sig-card.short { border-left:3px solid var(--bear); }
-
-.sig-pill {
-  display:inline-block;
-  padding:3px 10px; border-radius:20px;
-  font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
-}
-.sig-pill.long  { background:rgba(0,255,163,.15); color:#00ffa3; border:1px solid rgba(0,255,163,.3); }
-.sig-pill.short { background:var(--bear-bg); color:var(--bear); border:1px solid var(--bear-d); }
-
-.sig-grid {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:6px 16px; margin-top:12px;
-  font-family:'JetBrains Mono',monospace; font-size:11px;
-}
-.sig-grid .lbl { color:var(--tx-3); font-size:9px; text-transform:uppercase; letter-spacing:1px; }
-.sig-grid .val { color:var(--tx-1); font-weight:600; margin-top:1px; }
-
-
-/* ── Price flash animatie ── */
-@keyframes price-flash {
-  0%   { color: var(--acc); }
-  100% { color: var(--tx-1); }
-}
-
-/* ── WebSocket live badge ── */
-@keyframes ws-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(0,255,163,.5); }
-  70%  { box-shadow: 0 0 0 5px rgba(0,255,163,0); }
-  100% { box-shadow: 0 0 0 0 rgba(0,255,163,0); }
-}
-#wsStatus[style*="00ffa3"] {
-  animation: ws-pulse 2s ease-out infinite;
-}
-
-/* ── TV-stijl filter buttons ── */
-.tv-flt {
-  background: var(--ink-3);
-  border: 1px solid var(--line);
-  color: var(--tx-2);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: all .12s;
-  letter-spacing: .5px;
-}
-.tv-flt.active, .tv-flt:hover {
-  background: var(--ink-4);
-  border-color: var(--acc);
-  color: var(--acc);
-}
-
-/* ── Coin list rows ── */
-.coin-row {
-  display: grid;
-  grid-template-columns: 28px 1fr 90px 58px 50px;
-  padding: 7px 12px;
-  align-items: center;
-  border-bottom: 0.5px solid var(--line);
-  cursor: pointer;
-  transition: background .1s;
-  font-family: 'JetBrains Mono', monospace;
-}
-.coin-row:hover { background: var(--ink-3); }
-.coin-row.selected { background: var(--ink-3); border-left: 2px solid var(--acc); padding-left: 10px; }
-
-/* ── TF pill in detail ── */
-.tf-detail {
-  background: var(--ink-3);
-  border-radius: 4px;
-  padding: 6px 4px;
-  text-align: center;
-  border: 1px solid transparent;
-}
-.tf-detail.bull { background: rgba(38,166,154,.12); border-color: rgba(38,166,154,.25); }
-.tf-detail.bear { background: rgba(239,83,80,.12);  border-color: rgba(239,83,80,.25);  }
-.tf-detail.neut { background: var(--ink-3); border-color: var(--line); }
-
-/* ── App full height ── */
-
-/* ── Pulserende tab knoppen ── */
-@keyframes pulse-tab {
-  0%   { box-shadow: 0 0 0 0 rgba(0,255,163,.5); background: rgba(0,255,163,.12); }
-  50%  { box-shadow: 0 0 0 8px rgba(0,255,163,0); background: rgba(0,255,163,.18); }
-  100% { box-shadow: 0 0 0 0 rgba(0,255,163,.5); background: rgba(0,255,163,.12); }
-}
-@keyframes pulse-badge {
-  0%   { box-shadow: 0 0 0 0 rgba(0,255,163,.6); }
-  70%  { box-shadow: 0 0 0 4px rgba(0,255,163,0); }
-  100% { box-shadow: 0 0 0 0 rgba(0,255,163,0); }
-}
-.tab-btn-pulse {
-  animation: pulse-tab 2s ease-in-out infinite !important;
-  border: 1px solid rgba(0,255,163,.35) !important;
-  color: #00ffa3 !important;
-}
-.tab-btn-pulse .tab-icon {
-  filter: drop-shadow(0 0 4px rgba(0,255,163,.6));
-}
-.badge-pulse-green {
-  animation: pulse-badge 2s ease-out infinite;
-}
-</style>
-</head>
-<body>
-<div class="app">
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <div style="display:flex;align-items:center;gap:10px;padding:2px 0">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <polyline points="6,10 16,26 26,10" stroke="#0dd9c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span style="font-family:'Courier New',monospace;font-size:20px;font-weight:700;letter-spacing:3px;color:#0dd9c4">VANTAGE</span>
-      </div>
-    </div>
-    <div class="sidebar-nav">
-      <button class="tab-btn active" onclick="switchTab('scanner',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span>Scanner</button>
-      <button class="tab-btn" onclick="switchTab('signals',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Signals<span id="signalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span></button>
-      <button class="tab-btn" onclick="switchTab('reversal',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span>Reversal<span id="reversalBadge" class="badge-pulse-green" style="display:none;background:#00ffa3;color:#000;border-radius:10px;padding:1px 5px;font-size:8px;margin-left:auto;font-weight:700">0</span></button>
-
-      <button class="tab-btn" onclick="switchTab('bubbles',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="17" r="2"/></svg></span>Bubbles</button>
-      <button class="tab-btn" onclick="switchTab('funding',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Funding Rate</button>
-      <button class="tab-btn" onclick="switchTab('portfolio',this)"><span class="tab-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></span>Portfolio</button>
-
-    </div>
-    <div class="sidebar-foot">
-      <div style="display:flex;align-items:center;gap:6px">
-        <span id="sdot" class="dot wait"></span>
-        <span id="smsg" style="font-family:JetBrains Mono,monospace;font-size:8.5px;color:var(--tx-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Initializing...</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:4px">
-        <span id="stmr" style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">--</span>
-        <button class="btn" onclick="doRefresh()" style="flex:1;font-size:9px;padding:4px 6px">↺ Refresh</button>
-      <button class="btn" onclick="localStorage.removeItem('cg_top100_cache');doRefresh()" title="Cache legen en opnieuw laden" style="font-size:9px;padding:4px 6px">🔄</button>
-      </div>
-      <select id="selIv" onchange="cd=+this.value||300;doRefresh()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-2);padding:4px 6px;border-radius:5px;font-family:JetBrains Mono,monospace;font-size:9px;outline:none;width:100%">
-        <option value="300">Auto 5 min</option><option value="600" selected>Auto 10 min</option><option value="1800">Auto 30 min</option><option value="0">Handmatig</option>
-      </select>
-    </div>
-  </nav>
-  <div class="main-wrap">
-
-  <header class="hdr">
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <polyline points="6,10 16,26 26,10" stroke="#0dd9c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="brand-text">
-        <h1>Ichimoku Scanner</h1>
-        <p>CoinGecko Top 100 · Binance OHLCV · 7 Timeframes</p>
-      </div>
-    </div>
-    <div class="hdr-r">
-      <div class="live-badge"><span class="dot wait" id="dot"></span><span id="stMsg">Initializing...</span></div>
-      <span id="wsStatus" title="Geen live verbinding" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:6px;flex-shrink:0;transition:background .5s;cursor:help"></span><span class="timer" id="tmr">5:00</span>
-      <button class="btn" id="rbtn" onclick="doRefresh()">⟳ Refresh</button>
-    </div>
-  </header>
-
-  <!-- Toast notifications -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <div class="tab-nav">
-    <button class="tab-btn active" onclick="switchTab('scanner',this)">📊 Scanner</button>
-    <button class="tab-btn" onclick="switchTab('portfolio',this)">💼 Portfolio</button>
-
-  </div>
-
-  <!-- ═══ TAB: SCANNER ═══ -->
-  </div><!-- /main-wrap -->
-</div><!-- /app -->
-<div class="ov" id="overlay" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="modal">
-    <div class="mh">
-      <h2 id="mTitle">—</h2>
-      <button class="mx" onclick="document.getElementById('overlay').classList.remove('open')">✕</button>
-    </div>
-    <div id="mBody"></div>
-  </div>
-</div>
-
-
 </body>
 </html>
