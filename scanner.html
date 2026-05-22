@@ -583,9 +583,9 @@ html, body {
 
     <!-- Sidebar footer: status + timer -->
     <div style="padding:10px 14px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-3);display:flex;align-items:center;gap:6px">
-      <span id="wsStatus" title="Geen live verbinding" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;flex-shrink:0;transition:background .3s"></span>
+      
       <span id="scanStatus" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Initialiseren...</span>
-      <span id="tmr" style="flex-shrink:0">—</span>
+      
     </div>
 
     <div style="padding:8px 14px 14px">
@@ -631,6 +631,12 @@ html, body {
 
     <!-- Refresh -->
     <button onclick="doRefresh()" style="background:var(--acc);color:#000;border:none;padding:3px 12px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;cursor:pointer">↻ Scan</button>
+
+    <!-- LIVE indicator rechtsboven -->
+    <div id="liveIndicator" style="display:flex;align-items:center;gap:6px;background:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:3px 10px">
+      <span id="wsStatus" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;flex-shrink:0;transition:background .3s;animation:none" title="Geen live verbinding"></span>
+      <span id="tmr" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-3)">—</span>
+    </div>
   </div>
 
   <!-- ── SPLIT LAYOUT: lijst links + detail rechts ─────────── -->
@@ -759,7 +765,6 @@ html, body {
     </div>
 
   </div><!-- /tab-signals -->
-    </div>
 
     <!-- ── Tab: Reversal ── -->
     <div class="tab-pane" id="tab-reversal">
@@ -800,7 +805,6 @@ html, body {
       </div>
     </div>
   </div><!-- /tab-reversal -->
-    </div>
 
     <!-- ── Tab: Bubbles ── -->
     <div class="tab-pane" id="tab-bubbles">
@@ -846,7 +850,6 @@ html, body {
       box-shadow:0 8px 40px rgba(0,0,0,.8);backdrop-filter:blur(20px)">
     </div>
   </div><!-- /tab-bubbles -->
-    </div>
 
     <!-- ── Tab: Funding ── -->
     <div class="tab-pane" id="tab-funding">
@@ -1055,7 +1058,6 @@ html, body {
 
   </div>
   </div><!-- /tab-portfolio -->
-    </div>
 
     <!-- ── Tab: Portfolio ── -->
     <div class="tab-pane">
@@ -1197,7 +1199,6 @@ html, body {
 
   </div>
   </div><!-- /tab-portfolio -->
-    </div>
 
     <!-- ── Tab: Alerts (verborgen) ── -->
     <div class="tab-pane" id="tab-alerts">
@@ -1255,7 +1256,6 @@ html, body {
       <div id="alertHistory"><div class="empty-state" style="padding:28px 20px"><div class="em-icon" style="font-size:26px">📭</div><p>Geen alerts getriggerd</p></div></div>
     </div>
   </div><!-- /tab-alerts -->
-    </div>
 
   </div><!-- /main-wrap -->
 </div><!-- /app -->
@@ -3406,11 +3406,18 @@ setInterval(() => {
   }
 
   // Geen WebSocket — normale countdown
-  if (!iv) { if (tmrEl) tmrEl.textContent = 'Uit'; return; }
+  if (!iv) {
+    if (tmrEl) { tmrEl.textContent = 'Uit'; tmrEl.style.color = 'var(--tx-3)'; }
+    return;
+  }
   cd--;
   if (cd <= 0) { cd = iv; scan(); }
   const m = Math.floor(cd/60), s = cd % 60;
-  if (tmrEl) tmrEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  if (tmrEl) {
+    tmrEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    tmrEl.style.color = 'var(--tx-3)';
+    tmrEl.style.fontWeight = '400';
+  }
 }, 1000);
 var _selEl=document.getElementById('selIv'); if(_selEl) _selEl.addEventListener('change', function(){ cd=+this.value||300; });
 
@@ -3578,14 +3585,23 @@ function updatePriceCell(coinId, price, change24h) {
 
 // WebSocket status indicator in de UI
 function setWsStatus(connected) {
-  // Update alle wsStatus dots (sidebar + header)
-  document.querySelectorAll('#wsStatus').forEach(el => {
-    el.title = connected ? 'Live prijs updates actief' : 'Geen live verbinding';
-    el.style.background = connected ? '#00ffa3' : '#555';
-  });
-  // Update timer display
-  const tmr = document.getElementById('tmr');
-  if (tmr && connected) tmr.textContent = 'LIVE ●';
+  const wsEl = document.getElementById('wsStatus');
+  const tmr  = document.getElementById('tmr');
+  if (wsEl) {
+    wsEl.title = connected ? 'Live prijsdata actief (Binance WebSocket)' : 'Geen live verbinding';
+    wsEl.style.background = connected ? '#00ffa3' : '#555';
+    wsEl.style.animation = connected ? 'ws-pulse 2s ease-out infinite' : 'none';
+  }
+  if (tmr) {
+    if (connected) {
+      tmr.textContent = 'LIVE';
+      tmr.style.color = '#00ffa3';
+      tmr.style.fontWeight = '700';
+    } else {
+      tmr.style.color = 'var(--tx-3)';
+      tmr.style.fontWeight = '400';
+    }
+  }
 }
 
 
