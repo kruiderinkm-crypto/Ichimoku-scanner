@@ -686,7 +686,6 @@ html, body {
   </div>
 
   </div><!-- /tab-scanner -->
-    </div>
 
     <!-- ── Tab: Signals ── -->
     <div class="tab-pane" id="tab-signals">
@@ -3576,7 +3575,18 @@ function switchTab(name, el) {
   // Tab-specifieke acties
   if (name === 'portfolio') enrichAndRefresh?.();
   if (name === 'alerts')    renderAlerts?.();
-  if (name === 'reversal')  { if (REVERSAL_SIGNALS.length === 0 && DATA.length > 0) runReversalScan(); else renderReversalTab?.(); }
+  if (name === 'reversal') {
+    if (REVERSAL_SIGNALS.length > 0) {
+      renderReversalTab?.();
+    } else if (Object.keys(SIGNAL_CANDLE_CACHE).length >= 50) {
+      // Genoeg candle data beschikbaar — scan nu
+      runReversalScan();
+    } else {
+      // Scan nog bezig — toon wacht bericht
+      const rc = document.getElementById('reversalCards');
+      if (rc) rc.innerHTML = '<div style="text-align:center;padding:60px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">⏳ Wacht op scan data... (' + Object.keys(SIGNAL_CANDLE_CACHE).length + '/100 geladen)</div>';
+    }
+  }
   if (name === 'bubbles')   setTimeout(() => typeof renderBubbles !== 'undefined' && renderBubbles(), 60);
   if (name === 'signals')   { if (FLAGSHIP_SIGNALS.length === 0 && DATA.length > 0) runSignalScan(); else renderSignalsTab?.(); }
   if (name === 'funding' && typeof fundingData !== 'undefined' && Object.keys(fundingData).length === 0) loadFundingRates?.();
@@ -5148,6 +5158,10 @@ scan()
     enrichAndRefresh();
     if (typeof runSignalScan === "function" && DATA.length > 0) setTimeout(runSignalScan, 500);
     if (typeof runReversalScan === "function" && DATA.length > 0) setTimeout(runReversalScan, 1000);
+    // Als reversal tab actief is, herlaad na scan
+    if (document.getElementById('tab-reversal')?.classList.contains('active')) {
+      setTimeout(() => renderReversalTab?.(), 1200);
+    }
     // Start live prijs stream
     // WebSocket bijwerken met alle coins (was al gestart na 20 coins)
     // Herverbind met volledige symbolenlijst
@@ -7265,7 +7279,7 @@ function renderReversalTab() {
   if (signals.length === 0) {
     container.innerHTML =
       '<div style="text-align:center;padding:60px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">' +
-      (REVERSAL_SIGNALS.length === 0 ? '⚠️ Geen signals. Wacht tot scan klaar is.' : '⚠️ Geen signals die aan filters voldoen.') +
+      (REVERSAL_SIGNALS.length === 0 ? '⚠️ Geen reversal signals gevonden in de top 100. (' + Object.keys(SIGNAL_CANDLE_CACHE).length + ' coins gescand)' : '⚠️ Geen signals die aan filters voldoen.') +
       '</div>';
     return;
   }
