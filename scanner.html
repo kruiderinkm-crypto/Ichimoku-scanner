@@ -87,7 +87,7 @@ body::after {
   z-index: 0;
 }
 
-.app { display:flex; min-height:100vh; position:relative; z-index:1; }
+.app { display:flex; height:100vh; overflow:hidden; }
 .sidebar { width:190px; flex-shrink:0; background:rgba(15,15,15,.97); border-right:1px solid var(--line-2); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:200; }
 .sidebar-brand { display:flex; align-items:center; gap:10px; padding:18px 14px 14px; border-bottom:1px solid var(--line); }
 .sidebar-brand .logo { display:none; }
@@ -97,12 +97,12 @@ body::after {
 .sidebar-nav .tab-btn { display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:12px;text-align:left;width:100%; }
 .sidebar-nav .tab-icon { font-size:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
 .sidebar-foot { padding:10px 10px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px; }
-.main-wrap { flex:1;min-width:0;padding:20px 24px 48px;overflow-x:hidden; }
+.main-wrap { flex:1; min-width:0; overflow:hidden; display:flex; flex-direction:column; height:100vh; }
 .hdr { display:none!important; }
 .tab-nav { display:none!important; }
 .bubble-tf { padding:5px 14px;border-radius:7px;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--tx-3);transition:all .18s; }
 .bubble-tf.on { background:var(--ink-4);color:var(--tx-1); }
-@media(max-width:860px){ .app{flex-direction:column;} .sidebar{width:100%;height:auto;position:relative;} .sidebar-brand,.sidebar-foot{display:none;} .sidebar-nav{flex-direction:row;padding:4px;flex-wrap:wrap;} .sidebar-nav .tab-btn{padding:6px 10px;font-size:10px;} .main-wrap{padding:10px 12px 32px;} }
+@media(max-width:860px){ .app { display:flex; height:100vh; overflow:hidden; } .sidebar{width:100%;height:auto;position:relative;} .sidebar-brand,.sidebar-foot{display:none;} .sidebar-nav{flex-direction:row;padding:4px;flex-wrap:wrap;} .sidebar-nav .tab-btn{padding:6px 10px;font-size:10px;} .main-wrap{padding:10px 12px 32px;} }
 
 /* ── HEADER ── */
 .hdr {
@@ -186,286 +186,14 @@ body::after {
 .tab-btn:hover { color: var(--tx-2); }
 .tab-btn.active { background: var(--ink-4); color: var(--tx-1); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.05); }
 
-.tab-pane { display: none; }
-.tab-pane.active { display: flex; flex-direction: column; animation: fadeUp .22s ease; }
-@keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
-
-/* ── CONFIG ── */
-.cfg { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
-.cg {
-  display: flex; align-items: center; gap: 7px;
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 8px; padding: 5px 11px; backdrop-filter: blur(8px);
+/* Niet-scanner tabs zijn scrollbaar */
+/* Scanner tab: overflow hidden voor split layout */
+#tab-scanner.active {
+  overflow: hidden;
 }
-.cg label { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.2px; white-space: nowrap; }
-.cg input, .cg select {
-  background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--tx-1);
-  padding: 3px 7px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none; transition: border-color .15s;
-}
-.cg input { width: 48px; } .cg select { width: auto; }
-.cg input:focus, .cg select:focus { border-color: var(--acc); }
+/* Scanner tab: full height split layout */
 
-/* ── INFO BAR ── */
-.info-bar span { color: var(--acc-2); }
 
-/* ── SUMMARY CARDS ── */
-.summ { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.sc {
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
-  backdrop-filter: blur(10px); transition: all .2s; cursor: default;
-}
-.sc:hover { border-color: var(--line-2); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.sc .ic {
-  width: 36px; height: 36px; border-radius: 9px;
-  display: grid; place-items: center; font-size: 15px; font-weight: 700; font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
-}
-.sc.tot .ic { background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); }
-.sc.bull .ic { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.sc.bear .ic { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.sc.neut .ic { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.sc .num { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; line-height: 1; }
-.sc .lbl { font-size: 10.5px; color: var(--tx-3); margin-top: 2px; }
-
-/* ── FILTERS ── */
-.flt {
-  display: flex; gap: 2px; margin-bottom: 14px;
-  background: var(--ink-2); padding: 3px; border-radius: 9px; border: 1px solid var(--line); width: fit-content;
-}
-.ft {
-  padding: 5px 16px; border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
-  cursor: pointer; border: none; background: transparent; color: var(--tx-3); transition: all .18s; text-transform: uppercase; letter-spacing: .5px;
-}
-.ft:hover { color: var(--tx-2); }
-.ft.on { background: var(--ink-4); color: var(--tx-1); box-shadow: var(--shadow-sm); }
-
-/* ── TABLE ── */
-.tw {
-  background: var(--glass); border: 1px solid var(--glass-border);
-  border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); box-shadow: var(--shadow-md);
-}
-.ts { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 1200px; }
-
-thead th {
-  position: sticky; top: 0;
-  background: rgba(20,20,20,.95);
-  padding: 11px 10px; text-align: left;
-  font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700;
-  color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px;
-  border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: pointer; user-select: none; transition: color .15s;
-}
-thead th:hover { color: var(--tx-2); }
-thead th.sorted { color: var(--acc-2); }
-thead th:nth-child(5) { border-left: 1px solid var(--line); }
-thead th:nth-child(12) { border-left: 1px solid var(--line); }
-
-tbody tr { border-bottom: 1px solid rgba(255,255,255,.028); transition: background .1s; cursor: pointer; }
-tbody tr:hover { background: rgba(255,255,255,.028); }
-tbody tr:last-child { border-bottom: none; }
-
-td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align: middle; }
-
-.cr { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); width: 20px; text-align: right; }
-.cc { display: flex; align-items: center; gap: 9px; }
-.ci { width: 27px; height: 27px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; box-shadow: 0 0 0 1px var(--line); }
-.cn { font-weight: 600; font-size: 13px; }
-.cs { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx-3); text-transform: uppercase; letter-spacing: .4px; }
-.pr { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12.5px; }
-.ch { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 11px; }
-.ch.up { color: var(--bull); } .ch.dn { color: var(--bear); }
-
-/* ── PILLS ── */
-.pill {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 7px; border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: .8px;
-  transition: box-shadow .15s;
-}
-.pill.bullish { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.pill.bullish:hover { box-shadow: 0 0 14px rgba(5,245,160,.25); }
-.pill.bearish { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.pill.bearish:hover { box-shadow: 0 0 14px rgba(255,56,96,.25); }
-.pill.neutral { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.pill.nodata { background: rgba(255,255,255,.03); color: var(--tx-3); border: 1px solid var(--line); }
-.pd { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
-.pill.bullish .pd { background: var(--bull); box-shadow: 0 0 4px var(--bull); }
-.pill.bearish .pd { background: var(--bear); box-shadow: 0 0 4px var(--bear); }
-.pill.neutral .pd { background: var(--neut); }
-
-/* ── SCORE ── */
-.sw { display: flex; align-items: center; gap: 7px; }
-.st { width: 48px; height: 3px; background: var(--ink-3); border-radius: 2px; overflow: hidden; }
-.sf { height: 100%; border-radius: 2px; transition: width .4s; }
-.sn { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; min-width: 24px; }
-
-/* ── LOADER ── */
-.ld { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; gap: 20px; }
-.ld.show { display: flex; }
-
-.sp {
-  width: 42px; height: 42px; position: relative;
-}
-.sp::before, .sp::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid transparent;
-}
-.sp::before { inset: 0; border-top-color: var(--acc); animation: spin .85s linear infinite; }
-.sp::after { inset: 7px; border-right-color: var(--bull); animation: spin .65s linear infinite reverse; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.lt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--tx-3); text-align: center; letter-spacing: .3px; }
-
-.prog-track { height: 2px; background: var(--ink-3); border-radius: 1px; overflow: hidden; width: 280px; max-width: 90%; }
-.prog-fill { height: 100%; background: linear-gradient(90deg, var(--acc), var(--bull)); border-radius: 1px; transition: width .3s; }
-
-/* ── ERROR ── */
-.err-box {
-  background: rgba(255,56,96,.06); border: 1px solid rgba(255,56,96,.2);
-  border-radius: 9px; padding: 10px 14px; margin-bottom: 14px;
-  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--bear); display: none;
-}
-
-/* ── MODAL ── */
-.ov { display: none; position: fixed; inset: 0; background: rgba(2,3,8,.82); backdrop-filter: blur(14px); z-index: 999; place-items: center; }
-.ov.open { display: grid; animation: fadeIn .2s ease; }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-
-.modal {
-  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 18px;
-  padding: 26px; max-width: 1100px; width: 96%; max-height: 95vh; overflow-y: auto;
-  box-shadow: var(--shadow-lg); animation: slideUp .22s ease;
-}
-@keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
-
-.mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-.mh h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-.mh h2 img { width: 26px; height: 26px; border-radius: 50%; }
-.mx { background: none; border: none; color: var(--tx-3); font-size: 19px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all .15s; line-height: 1; }
-.mx:hover { background: var(--ink-4); color: var(--tx-1); }
-
-.mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; margin-bottom: 18px; }
-.tfc { background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 13px 8px; text-align: center; transition: transform .2s; }
-.tfc:hover { transform: translateY(-2px); }
-.tfc.bullish { border-color: var(--bull-d); background: rgba(5,245,160,.04); }
-.tfc.bearish { border-color: var(--bear-d); background: rgba(255,56,96,.04); }
-.tfc.neutral { border-color: var(--neut-d); }
-.tfl { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 7px; }
-.tfv { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-.tfscore { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--tx-3); }
-.ds { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-.dt { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
-.dr { display: flex; justify-content: space-between; padding: 5px 0; font-size: 11.5px; border-bottom: 1px solid rgba(255,255,255,.03); }
-.dr:last-child { border-bottom: none; }
-.dr .k { color: var(--tx-3); } .dr .v { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-.sl { display: flex; flex-wrap: wrap; gap: 5px; }
-.sg { padding: 3px 9px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 500; background: var(--ink-4); border: 1px solid var(--line); color: var(--tx-2); }
-.sg.pos { color: var(--bull); border-color: var(--bull-d); background: var(--bull-bg); }
-.sg.neg { color: var(--bear); border-color: var(--bear-d); background: var(--bear-bg); }
-
-/* ── PORTFOLIO ── */
-.port-layout { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
-@media(max-width:1100px) { .port-layout { grid-template-columns: 1fr; } }
-
-.upload-zone {
-  background: var(--glass); border: 1.5px dashed var(--line-2); border-radius: 12px;
-  padding: 22px 18px; text-align: center; cursor: pointer; transition: all .2s; position: relative; backdrop-filter: blur(8px);
-}
-.upload-zone:hover, .upload-zone.drag { border-color: var(--acc); background: rgba(91,106,242,.06); box-shadow: 0 0 24px rgba(13,217,196,.1); }
-.upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.upload-icon { font-size: 26px; margin-bottom: 8px; }
-.upload-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-.upload-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tx-3); }
-.upload-preview { width: 100%; border-radius: 8px; margin-top: 12px; max-height: 160px; object-fit: cover; display: none; }
-
-.port-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.pstat { background: var(--ink-3); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; }
-.pstat-label { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
-.pstat-val { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
-.pstat-val.pos { color: var(--bull); } .pstat-val.neg { color: var(--bear); }
-
-.holdings-wrap { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; backdrop-filter: blur(10px); box-shadow: var(--shadow-md); }
-.holdings-head { padding: 13px 17px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.02); }
-.holdings-head h3 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
-
-.htable { width: 100%; border-collapse: collapse; }
-.htable th { background: var(--ink-2); padding: 9px 13px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; font-weight: 700; color: var(--tx-3); text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid var(--line); }
-.htable td { padding: 11px 13px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,.03); vertical-align: middle; }
-.htable tr:last-child td { border-bottom: none; }
-.htable tbody tr:hover td { background: rgba(255,255,255,.02); }
-.alloc-bar-wrap { display: flex; align-items: center; gap: 7px; }
-.alloc-bar { height: 3px; border-radius: 2px; min-width: 3px; transition: width .3s; }
-.alloc-pct { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tx-3); min-width: 34px; }
-
-.ai-section { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; margin-top: 14px; backdrop-filter: blur(10px); box-shadow: var(--shadow-md); }
-.ai-head { padding: 13px 17px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: rgba(91,106,242,.04); }
-.ai-head h3 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.ai-badge { padding: 2px 9px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 600; background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); letter-spacing: .5px; }
-.ai-body { padding: 16px; }
-.ai-loading { display: flex; align-items: center; gap: 10px; padding: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--tx-3); }
-.ai-sp { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--acc); border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0; }
-
-.reco-grid { display: grid; gap: 9px; }
-.reco-card { background: var(--ink-3); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; border-left: 3px solid var(--line); transition: transform .18s; }
-.reco-card:hover { transform: translateX(3px); }
-.reco-card.buy { border-left-color: var(--bull); }
-.reco-card.sell { border-left-color: var(--bear); }
-.reco-card.rotate { border-left-color: var(--acc); }
-.reco-card.hold { border-left-color: var(--neut); }
-.reco-card.warning { border-left-color: var(--warn); }
-.reco-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
-.reco-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; }
-.reco-tag { padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700; letter-spacing: .5px; }
-.reco-tag.buy { background: var(--bull-bg); color: var(--bull); border: 1px solid var(--bull-d); }
-.reco-tag.sell { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear-d); }
-.reco-tag.rotate { background: var(--acc-d); color: var(--acc-2); border: 1px solid rgba(13,217,196,.2); }
-.reco-tag.hold { background: var(--neut-bg); color: var(--neut); border: 1px solid var(--neut-d); }
-.reco-tag.warning { background: rgba(255,107,53,.08); color: var(--warn); border: 1px solid rgba(255,107,53,.2); }
-.reco-body { font-size: 12px; color: var(--tx-2); line-height: 1.65; }
-.reco-meta { margin-top: 9px; display: flex; gap: 5px; flex-wrap: wrap; }
-.reco-chip { padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; background: var(--ink-4); border: 1px solid var(--line); color: var(--tx-3); }
-
-.del-btn { background: none; border: none; color: var(--tx-3); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 12px; transition: color .15s; }
-.del-btn:hover { color: var(--bear); }
-
-.analyse-btn {
-  background: linear-gradient(135deg, var(--acc), var(--acc-2)); border: none; color: #fff;
-  padding: 8px 17px; border-radius: 8px;
-  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
-  cursor: pointer; transition: all .2s; box-shadow: 0 0 24px rgba(91,106,242,.3); letter-spacing: .2px;
-}
-.analyse-btn:hover { transform: translateY(-1px); box-shadow: 0 0 40px rgba(91,106,242,.45); }
-.analyse-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
-
-.empty-state { text-align: center; padding: 48px 20px; color: var(--tx-3); }
-.empty-state .em-icon { font-size: 38px; margin-bottom: 10px; opacity: .4; }
-.empty-state p { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .3px; }
-
-#krakenStatus code { color: var(--acc-2); }
-
-@media(max-width:768px) {
-  .app { padding: 0 12px 32px; }
-  .hdr { margin: 0 -12px 22px; padding: 14px 12px; }
-  .summ { grid-template-columns: repeat(2,1fr); }
-  .cfg { flex-direction: column; align-items: flex-start; }
-}
-
-/* ── HEATMAP VIEW ── */
-.view-toggle { display:flex; gap:2px; margin-bottom:14px; background:var(--ink-2); padding:3px; border-radius:9px; border:1px solid var(--line); width:fit-content; }
-.vt { padding:5px 14px; border-radius:7px; font-family:JetBrains Mono,monospace; font-size:9.5px; font-weight:600; cursor:pointer; border:none; background:transparent; color:var(--tx-3); transition:all .18s; letter-spacing:.5px; }
-.vt:hover { color:var(--tx-2); }
-.vt.on { background:var(--ink-4); color:var(--tx-1); box-shadow:var(--shadow-sm); }
-
-.heatmap-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap:6px; }
-.hm-cell {
-  background:var(--glass); border:1px solid var(--glass-border);
-  border-radius:10px; padding:10px 8px; text-align:center;
-  cursor:pointer; transition:all .18s; backdrop-filter:blur(8px);
-  position:relative; overflow:hidden;
-}
 .hm-cell::before { content:''; position:absolute; inset:0; opacity:0; transition:opacity .18s; border-radius:10px; }
 .hm-cell:hover::before { opacity:1; }
 .hm-cell.bull::before { background:rgba(5,245,160,.06); }
@@ -639,6 +367,18 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
   animation: ws-pulse 2s ease-out infinite;
 }
 
+
+/* ── Tab panes: definitief ── */
+.tab-pane                { display: none !important; }
+.tab-pane.active         { display: flex !important; flex-direction: column; animation: fadeUp .2s ease; }
+#tab-scanner.active      { height: 100%; overflow: hidden; }
+#tab-signals.active,
+#tab-reversal.active,
+#tab-bubbles.active,
+#tab-funding.active,
+#tab-portfolio.active    { flex: 1; overflow-y: auto; padding: 20px 24px 40px; }
+.main-wrap               { display: flex !important; flex-direction: column !important; height: 100vh !important; overflow: hidden !important; }
+
 /* ── TV-stijl filter buttons ── */
 .tv-flt {
   background: var(--ink-3);
@@ -686,7 +426,6 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
 .tf-detail.neut { background: var(--ink-3); border-color: var(--line); }
 
 /* ── App full height ── */
-.tab-pane#tab-scanner { height: calc(100vh - 0px); }
 
 /* ── Pulserende tab knoppen ── */
 @keyframes pulse-tab {
@@ -777,7 +516,7 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
   </div>
 
   <!-- ═══ TAB: SCANNER ═══ -->
-  <div class="tab-pane active" id="tab-scanner" style="padding:0;display:flex;flex-direction:column;height:100%">
+  <div class="tab-pane active" id="tab-scanner">
 
   <div class="err-box" id="errBox"></div>
 
@@ -810,7 +549,7 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
   </div>
 
   <!-- ── SPLIT LAYOUT: lijst links + detail rechts ─────────── -->
-  <div style="display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;min-height:0">
+  <div style="display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;min-height:0;height:calc(100% - 42px)">
 
     <!-- ── LIJST LINKS ──────────────────────────────────────── -->
     <div style="display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden">
@@ -3614,15 +3353,12 @@ function setWsStatus(connected) {
 // TAB SWITCHING
 // ═══════════════════════════════════════════════════════════
 function switchTab(name, el) {
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name)?.classList.add('active');
-  if (el) el.classList.add('active');
+  document.querySelectorAll('
   if (name === 'portfolio') enrichAndRefresh?.();
   if (name === 'alerts')    renderAlerts?.();
-  if (name === 'reversal')  { if (REVERSAL_SIGNALS.length === 0 && DATA.length > 0) runReversalScan(); else if (typeof renderCoinListReversalTab !== 'undefined') renderReversalTab(); }
+  if (name === 'reversal')  { if (REVERSAL_SIGNALS.length === 0 && DATA.length > 0) runReversalScan(); else renderReversalTab?.(); }
   if (name === 'bubbles')   setTimeout(() => typeof renderBubbles!=='undefined' && renderBubbles(), 60);
-  if (name === 'signals')   { if (SIGNALS_DATA.length === 0 && DATA.length > 0) runSignalScan(); else renderSignalsTab?.(); }
+  if (name === 'signals')   { if (FLAGSHIP_SIGNALS.length === 0 && DATA.length > 0) runSignalScan(); else renderSignalsTab?.(); }
   if (name === 'funding' && typeof fundingData!=='undefined' && Object.keys(fundingData).length===0) loadFundingRates?.();
 }
 
@@ -7517,7 +7253,7 @@ body::after {
   z-index: 0;
 }
 
-.app { display:flex; min-height:100vh; position:relative; z-index:1; }
+.app { display:flex; height:100vh; overflow:hidden; }
 .sidebar { width:190px; flex-shrink:0; background:rgba(15,15,15,.97); border-right:1px solid var(--line-2); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:200; }
 .sidebar-brand { display:flex; align-items:center; gap:10px; padding:18px 14px 14px; border-bottom:1px solid var(--line); }
 .sidebar-brand .logo { display:none; }
@@ -7532,7 +7268,7 @@ body::after {
 .tab-nav { display:none!important; }
 .bubble-tf { padding:5px 14px;border-radius:7px;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--tx-3);transition:all .18s; }
 .bubble-tf.on { background:var(--ink-4);color:var(--tx-1); }
-@media(max-width:860px){ .app{flex-direction:column;} .sidebar{width:100%;height:auto;position:relative;} .sidebar-brand,.sidebar-foot{display:none;} .sidebar-nav{flex-direction:row;padding:4px;flex-wrap:wrap;} .sidebar-nav .tab-btn{padding:6px 10px;font-size:10px;} .main-wrap{padding:10px 12px 32px;} }
+@media(max-width:860px){ .app { display:flex; height:100vh; overflow:hidden; } .sidebar{width:100%;height:auto;position:relative;} .sidebar-brand,.sidebar-foot{display:none;} .sidebar-nav{flex-direction:row;padding:4px;flex-wrap:wrap;} .sidebar-nav .tab-btn{padding:6px 10px;font-size:10px;} .main-wrap{padding:10px 12px 32px;} }
 
 /* ── HEADER ── */
 .hdr {
@@ -7616,8 +7352,6 @@ body::after {
 .tab-btn:hover { color: var(--tx-2); }
 .tab-btn.active { background: var(--ink-4); color: var(--tx-1); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.05); }
 
-.tab-pane { display: none; }
-.tab-pane.active { display: flex; flex-direction: column; animation: fadeUp .22s ease; }
 @keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
 
 /* ── CONFIG ── */
@@ -7877,7 +7611,7 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
 #krakenStatus code { color: var(--acc-2); }
 
 @media(max-width:768px) {
-  .app { padding: 0 12px 32px; }
+  .app { display:flex; height:100vh; overflow:hidden; }
   .hdr { margin: 0 -12px 22px; padding: 14px 12px; }
   .summ { grid-template-columns: repeat(2,1fr); }
   .cfg { flex-direction: column; align-items: flex-start; }
@@ -8116,7 +7850,6 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
 .tf-detail.neut { background: var(--ink-3); border-color: var(--line); }
 
 /* ── App full height ── */
-.tab-pane#tab-scanner { height: calc(100vh - 0px); }
 
 /* ── Pulserende tab knoppen ── */
 @keyframes pulse-tab {
@@ -8207,518 +7940,6 @@ td { padding: 10px 10px; font-size: 12.5px; white-space: nowrap; vertical-align:
   </div>
 
   <!-- ═══ TAB: SCANNER ═══ -->
-  <div class="tab-pane active" id="tab-scanner" style="padding:0;display:flex;flex-direction:column;height:100%">
-
-  <div class="err-box" id="errBox"></div>
-
-  <!-- ── TOP BAR: markt info (TradingView stijl) ───────────── -->
-  <div id="macroBar" style="display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10px;flex-shrink:0;flex-wrap:wrap">
-    <span style="color:var(--tx-3)">BTC Dom. <span id="mBtcDom" style="color:var(--bear)">—</span></span>
-    <span style="color:var(--tx-3)">Fear &amp; Greed <span id="mFng" style="color:var(--tx-1)">—</span></span>
-    <span style="color:var(--tx-3)">Marktcap <span id="mMcap" style="color:var(--tx-1)">—</span></span>
-    <span style="color:var(--tx-3)">24h Vol <span id="mVol" style="color:var(--tx-1)">—</span></span>
-    <span style="color:var(--tx-3)">BTC <span id="mBtcPx" style="color:var(--tx-1)">—</span></span>
-
-    <!-- Spacer -->
-    <div style="flex:1"></div>
-
-    <!-- Filter buttons -->
-    <div style="display:flex;gap:4px">
-      <button onclick="setFilt('all',this)"   class="tv-flt active">ALL</button>
-      <button onclick="setFilt('bullish',this)" class="tv-flt" style="color:#26a69a">BULL</button>
-      <button onclick="setFilt('bearish',this)" class="tv-flt" style="color:#ef5350">BEAR</button>
-      <button onclick="setFilt('neutral',this)" class="tv-flt" style="color:var(--tx-3)">NEUT</button>
-    </div>
-
-    <!-- Zoek -->
-    <input id="coinSearch" placeholder="Zoek..." autocomplete="off"
-      style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:3px 10px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;width:100px;outline:none"
-      oninput="renderSearch(this.value)">
-
-    <!-- Refresh -->
-    <button onclick="doRefresh()" style="background:var(--acc);color:#000;border:none;padding:3px 12px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;cursor:pointer">↻ Scan</button>
-  </div>
-
-  <!-- ── SPLIT LAYOUT: lijst links + detail rechts ─────────── -->
-  <div style="display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;min-height:0">
-
-    <!-- ── LIJST LINKS ──────────────────────────────────────── -->
-    <div style="display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden">
-
-      <!-- Kolom headers -->
-      <div style="display:grid;grid-template-columns:28px 1fr 90px 58px 50px;padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);border-bottom:1px solid var(--line);flex-shrink:0">
-        <span>#</span>
-        <span>Token</span>
-        <span style="text-align:right">Prijs</span>
-        <span style="text-align:right">24H</span>
-        <span style="text-align:right">Score</span>
-      </div>
-
-      <!-- Coin rijen (scrollbaar) -->
-      <div id="coinList" style="overflow-y:auto;flex:1">
-        <div style="text-align:center;padding:40px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-3)">
-          Laden...
-        </div>
-      </div>
-
-      <!-- Status bar onderaan lijst -->
-      <div style="padding:6px 12px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);flex-shrink:0;display:flex;align-items:center;gap:8px">
-        <span id="wsStatus" title="Geen live verbinding" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#555;flex-shrink:0;transition:background .3s"></span>
-        <span id="scanStatus">Initialiseren...</span>
-        <span style="margin-left:auto" id="tmr">—</span>
-      </div>
-    </div>
-
-    <!-- ── DETAIL RECHTS ─────────────────────────────────────── -->
-    <div id="coinDetail" style="display:flex;flex-direction:column;overflow:hidden">
-
-      <!-- Lege staat -->
-      <div id="detailEmpty" style="flex:1;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-3)">
-        ← Klik op een coin voor details
-      </div>
-
-      <!-- Detail inhoud (verborgen tot selectie) -->
-      <div id="detailContent" style="display:none;flex-direction:column;flex:1;overflow:hidden">
-
-        <!-- Detail header: naam + prijs + 24H -->
-        <div id="detailHeader" style="padding:14px 20px 12px;border-bottom:1px solid var(--line);flex-shrink:0">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-            <img id="detailImg" src="" width="28" height="28" style="border-radius:50%">
-            <span id="detailName" style="font-family:Syne,sans-serif;font-size:18px;font-weight:800;color:var(--tx-1)"></span>
-            <span id="detailSym" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-3)"></span>
-            <span id="detailExch" style="font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--ink-3);color:var(--tx-3);padding:2px 8px;border-radius:4px"></span>
-            <span id="detailVerdict" style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:2px 9px;border-radius:4px;margin-left:auto"></span>
-          </div>
-          <div style="display:flex;align-items:baseline;gap:12px">
-            <span id="detailPrice" style="font-family:Syne,sans-serif;font-size:26px;font-weight:800;color:var(--tx-1)"></span>
-            <span id="detailChg" style="font-family:'JetBrains Mono',monospace;font-size:13px"></span>
-          </div>
-        </div>
-
-        <!-- TF grid: 7 timeframes -->
-        <div style="padding:12px 20px;border-bottom:1px solid var(--line);flex-shrink:0">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);margin-bottom:8px;letter-spacing:1px">TIMEFRAMES</div>
-          <div id="detailTFs" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
-        </div>
-
-        <!-- TradingView chart -->
-        <div style="flex:1;min-height:0;padding:0">
-          <div id="tradingview_widget" style="height:100%;min-height:280px"></div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  </div><!-- /tab-scanner -->
-
-  <!-- ═══ TAB: PORTFOLIO ═══ -->
-  <!-- ═══ TAB: SIGNALS ═══ -->
-  <div class="tab-pane" id="tab-signals">
-
-    <!-- Header -->
-    <div style="margin-bottom:18px">
-      <h2 style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">⚡ FLAGSHIP SIGNALS</h2>
-      <p style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);line-height:1.7">
-        Vijf Ichimoku condities gestapeld · <span style="color:#ffc400">EARLY</span> = Chikou nog in cloud · <span style="color:#00ffa3">CONFIRMED</span> = Chikou volledig vrij<br>
-        <span style="color:#7a8aaa">WEAK</span> = 1 bevestiging · <span style="color:#ffc400">MEDIUM</span> = 2 bevestigingen · <span style="color:#00ffa3">STRONG</span> = 3 + bonussen
-      </p>
-    </div>
-
-    <!-- Filter rij 1: TF + Richting -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="sigFTF">
-        <button class="sig-ft active" onclick="setSigFilter('tf','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setSigFilter('tf','4h',this)">4H</button>
-        <button class="sig-ft" onclick="setSigFilter('tf','1d',this)">1D</button>
-      </div>
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="sigFDir">
-        <button class="sig-ft active" onclick="setSigFilter('dir','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setSigFilter('dir','long',this)" style="color:#00ffa3">LONG</button>
-        <button class="sig-ft" onclick="setSigFilter('dir','short',this)" style="color:var(--bear)">SHORT</button>
-      </div>
-      <button class="btn" onclick="runSignalScan()" style="margin-left:auto;font-size:10px;padding:6px 14px">↻ Scan</button>
-    </div>
-
-    <!-- Filter rij 2: Type + Conviction -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="sigFType">
-        <button class="sig-ft active" onclick="setSigFilter('type','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setSigFilter('type','early',this)" style="color:#ffc400">EARLY</button>
-        <button class="sig-ft" onclick="setSigFilter('type','confirmed',this)" style="color:#00ffa3">CONFIRMED</button>
-      </div>
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="sigFConv">
-        <button class="sig-ft active" onclick="setSigFilter('conv','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setSigFilter('conv','weak',this)" style="color:#7a8aaa">WEAK</button>
-        <button class="sig-ft" onclick="setSigFilter('conv','medium',this)" style="color:#ffc400">MEDIUM</button>
-        <button class="sig-ft" onclick="setSigFilter('conv','strong',this)" style="color:#00ffa3">STRONG</button>
-      </div>
-    </div>
-
-    <!-- Status -->
-    <div id="sigStatus" style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);margin-bottom:12px"></div>
-
-    <!-- Signal cards -->
-    <div id="signalCards" style="display:flex;flex-direction:column;gap:10px">
-      <div style="text-align:center;padding:60px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">
-        ⚡ Wacht op scan data...
-      </div>
-    </div>
-
-  </div><!-- /tab-signals -->
-
-  <!-- ═══ TAB: REVERSAL ═══ -->
-  <div class="tab-pane" id="tab-reversal">
-    <div style="margin-bottom:18px">
-      <h2 style="font-family:Syne,sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">⚠️ REVERSAL</h2>
-      <p style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);line-height:1.7">
-        Structurele niveaus + RSI divergentie · 1D en 1W · Awareness only<br>
-        <span style="color:#ff9500">Geen entry, stop of target — jouw beslissing.</span>
-      </p>
-    </div>
-
-    <!-- Filters -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="revFTF">
-        <button class="sig-ft active" onclick="setRevFilter('tf','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setRevFilter('tf','1h',this)">1H</button>
-        <button class="sig-ft" onclick="setRevFilter('tf','4h',this)">4H</button>
-        <button class="sig-ft" onclick="setRevFilter('tf','1d',this)">1D</button>
-      </div>
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="revFDir">
-        <button class="sig-ft active" onclick="setRevFilter('dir','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setRevFilter('dir','bullish',this)" style="color:#00ffa3">BULLISH</button>
-        <button class="sig-ft" onclick="setRevFilter('dir','bearish',this)" style="color:var(--bear)">BEARISH</button>
-      </div>
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px" id="revFConv">
-        <button class="sig-ft active" onclick="setRevFilter('conv','all',this)">ALL</button>
-        <button class="sig-ft" onclick="setRevFilter('conv','weak',this)" style="color:#7a8aaa">WEAK</button>
-        <button class="sig-ft" onclick="setRevFilter('conv','medium',this)" style="color:#ffc400">MEDIUM</button>
-        <button class="sig-ft" onclick="setRevFilter('conv','strong',this)" style="color:#ff9500">STRONG</button>
-      </div>
-      <button class="btn" onclick="runReversalScan()" style="margin-left:auto;font-size:10px;padding:6px 14px">↻ Scan</button>
-    </div>
-
-    <div id="revStatus" style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);margin-bottom:12px"></div>
-    <div id="reversalCards" style="display:flex;flex-direction:column;gap:10px">
-      <div style="text-align:center;padding:60px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">
-        ⚠️ Wacht op scan data...
-      </div>
-    </div>
-  </div><!-- /tab-reversal -->
-
-  <!-- ═══ TAB: BUBBLES ═══ -->
-  <div class="tab-pane" id="tab-bubbles">
-    <!-- Controls row -->
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-      <!-- TF buttons -->
-      <div style="background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:3px;display:flex;gap:2px">
-        <button class="bubble-tf on" onclick="setBubbleTF('1h',this)">1H</button>
-        <button class="bubble-tf" onclick="setBubbleTF('1d',this)">1D</button>
-        <button class="bubble-tf" onclick="setBubbleTF('1w',this)">1W</button>
-      </div>
-      <!-- Size by -->
-      <div style="display:flex;align-items:center;gap:6px;background:var(--ink-3);border:1px solid var(--line);border-radius:8px;padding:5px 12px">
-        <span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">Grootte:</span>
-        <select id="bubbleSizeBy" onchange="renderBubbles()" style="background:transparent;border:none;color:var(--tx-1);font-family:JetBrains Mono,monospace;font-size:10px;outline:none;cursor:pointer">
-          <option value="change">% Verandering</option>
-          <option value="mcap">Marktcap</option>
-        </select>
-      </div>
-      <!-- Colour legend -->
-      <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:5px;font-family:JetBrains Mono,monospace;font-size:9px">
-          <span style="display:inline-block;width:42px;height:10px;border-radius:5px;background:linear-gradient(to right,rgba(0,255,100,1),rgba(30,160,55,1),rgba(130,70,30,0.8),rgba(210,35,25,1),rgba(180,0,20,1))"></span>
-          <span style="color:var(--tx-3)">+15% → 0 → -15%</span>
-        </div>
-        <span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">· Hover = info · Klik = chart</span>
-      </div>
-    </div>
-
-    <!-- Canvas — dark background like banterbubbles -->
-    <div style="background:#141414;border-radius:14px;overflow:hidden;position:relative">
-      <canvas id="bubbleCanvas" style="width:100%;display:block;cursor:pointer"></canvas>
-      <div id="bubbleEmpty" style="display:none;text-align:center;padding:80px;font-family:JetBrains Mono,monospace;font-size:11px;color:rgba(255,255,255,.3)">
-        ⏳ Wacht op scan data...
-      </div>
-    </div>
-
-    <!-- Tooltip -->
-    <div id="bubbleTooltip" style="
-      display:none;position:fixed;z-index:9999;
-      background:rgba(18,18,18,0.97);border:1px solid rgba(255,255,255,.1);
-      border-radius:12px;padding:12px 16px;pointer-events:none;min-width:190px;
-      box-shadow:0 8px 40px rgba(0,0,0,.8);backdrop-filter:blur(20px)">
-    </div>
-  </div><!-- /tab-bubbles -->
-
-
-  <!-- ═══ TAB: FUNDING RATE HEATMAP ═══ -->
-  <div class="tab-pane" id="tab-funding">
-
-    <!-- Controls -->
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-      <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700">Financieringstarief Hittekaart</div>
-      <!-- Exchange selector -->
-      <div style="display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:5px 12px;backdrop-filter:blur(8px)">
-        <span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">Exchange:</span>
-        <select id="fundingExchange" onchange="loadFundingRates()" style="background:transparent;border:none;color:var(--tx-1);font-family:JetBrains Mono,monospace;font-size:10px;outline:none;cursor:pointer">
-          <option value="binance">Binance</option>
-          <option value="bybit">Bybit</option>
-        </select>
-      </div>
-      <!-- Period selector -->
-      <div style="display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:5px 12px;backdrop-filter:blur(8px)">
-        <span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">Periodes:</span>
-        <select id="fundingPeriods" onchange="renderFundingHeatmap()" style="background:transparent;border:none;color:var(--tx-1);font-family:JetBrains Mono,monospace;font-size:10px;outline:none;cursor:pointer">
-          <option value="8">8 periodes (2.7 dagen)</option>
-          <option value="16" selected>16 periodes (5.3 dagen)</option>
-          <option value="24">24 periodes (8 dagen)</option>
-          <option value="48">48 periodes (16 dagen)</option>
-        </select>
-      </div>
-      <!-- Sort selector -->
-      <div style="display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:5px 12px;backdrop-filter:blur(8px)">
-        <span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">Sorteer:</span>
-        <select id="fundingSort" onchange="renderFundingHeatmap()" style="background:transparent;border:none;color:var(--tx-1);font-family:JetBrains Mono,monospace;font-size:10px;outline:none;cursor:pointer">
-          <option value="latest">Laatste rate</option>
-          <option value="avg">Gemiddelde</option>
-          <option value="symbol">Symbool</option>
-        </select>
-      </div>
-      <button class="btn" onclick="loadFundingRates()" style="margin-left:auto;font-size:10px">↻ Refresh</button>
-    </div>
-
-    <!-- Legend -->
-    <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;font-family:JetBrains Mono,monospace;font-size:9px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:4px">
-        <div style="width:120px;height:12px;border-radius:3px;background:linear-gradient(to right,#4b0082,#191970,#006994,#008b8b,#00aa44,#88cc00,#ffcc00,#ff8800,#ff4400);border:1px solid rgba(255,255,255,.1)"></div>
-      </div>
-      <span style="color:var(--tx-3)">-0.10%</span>
-      <span style="color:#006994">0.00%</span>
-      <span style="color:var(--neut)">+0.01%</span>
-      <span style="color:#ff8800">+0.05%</span>
-      <span style="color:var(--bear)">+0.10%+</span>
-      <span style="color:var(--tx-3);margin-left:8px">Positief = longs betalen shorts (bullish markt)</span>
-    </div>
-
-    <!-- Status -->
-    <div id="fundingStatus" style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);margin-bottom:8px"></div>
-
-    <!-- Heatmap container -->
-    <div style="background:var(--ink-1);border:1px solid var(--line);border-radius:14px;overflow:hidden">
-      <div id="fundingHeatmap" style="overflow-x:auto;overflow-y:auto;max-height:700px">
-        <div style="text-align:center;padding:60px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">
-          ⏳ Klik op het tabblad om data te laden...
-        </div>
-      </div>
-    </div>
-
-    <!-- Info footer -->
-    <div style="margin-top:10px;font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3)">
-      💡 Funding rate wordt elke 8 uur betaald. Positief = longs betalen aan shorts. Negatief = shorts betalen aan longs. Hoge positieve rate = overmatig bullish sentiment, mogelijke correctie.
-    </div>
-
-  </div><!-- /tab-funding -->
-
-
-  <div class="tab-pane" id="tab-portfolio">
-  <div id="portDashboard">
-
-    <!-- ── HEADER: Total Worth ── -->
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
-      <div>
-        <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">Totale Waarde</div>
-        <div style="font-family:Syne,sans-serif;font-size:36px;font-weight:800;color:var(--tx-1);line-height:1" id="portTotalVal">–</div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-          <span id="portDelta" style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:600">–</span>
-          <span id="portDeltaPct" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">–</span>
-          <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">All Time</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button class="btn" onclick="resetAndReload()" style="font-size:9px;padding:5px 12px">↺ Reset</button>
-        <button class="btn" onclick="clearPortfolio()" style="font-size:9px;padding:5px 12px">🗑 Wis</button>
-        <button class="analyse-btn" id="analyseBtn" onclick="runAnalysis()" disabled>✦ Analyseer</button>
-      </div>
-    </div>
-
-    <!-- ── MAIN GRID ── -->
-    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
-
-      <!-- LEFT: Assets table -->
-      <div>
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;backdrop-filter:blur(10px)">
-
-          <!-- Assets header -->
-          <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between">
-            <div>
-              <span style="font-family:Syne,sans-serif;font-size:14px;font-weight:700">Assets</span>
-              <span id="portAssetsVal" style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--tx-3);margin-left:10px">–</span>
-            </div>
-            <div style="display:flex;gap:8px">
-              <!-- Manual add -->
-              <div style="display:flex;gap:6px;align-items:center">
-                <input id="manSymbol" placeholder="BTC" style="width:56px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none" oninput="this.value=this.value.toUpperCase()">
-                <input id="manAmount" placeholder="Aantal" type="number" style="width:80px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
-                <input id="manAvgBuy" placeholder="Avg Buy $" type="number" style="width:90px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
-                <button class="btn" onclick="addManual()" style="padding:5px 10px;font-size:10px">+ Add</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Assets table -->
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;min-width:600px">
-              <thead>
-                <tr style="background:var(--ink-2)">
-                  <th style="padding:10px 20px;text-align:left;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Naam</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Aantal</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">24H</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Prijs</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Totaal</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Gem. Aankoop</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">P&L</th>
-                  <th style="padding:10px 12px;text-align:center;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Ichimoku</th>
-                  <th style="padding:10px 12px;border-bottom:1px solid var(--line)"></th>
-                </tr>
-              </thead>
-              <tbody id="portAssetsBody">
-                <tr><td colspan="9" style="text-align:center;padding:40px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">Portfolio laden...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- AI Analysis -->
-        <div class="ai-section" id="aiSection" style="display:none">
-          <div class="ai-head">
-            <h3>✦ AI Analyse &amp; Aanbevelingen <span class="ai-badge">Claude AI</span></h3>
-            <button class="btn" onclick="runAnalysis()" style="font-size:9px;padding:4px 10px">↻ Heranalyseer</button>
-          </div>
-          <div class="ai-body" id="aiBody">
-            <div class="ai-loading"><div class="ai-sp"></div>Analyse wordt uitgevoerd...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: Donut chart + stats -->
-      <div style="display:flex;flex-direction:column;gap:14px">
-
-        <!-- Donut chart -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:16px">Allocatie</div>
-          <div style="display:flex;justify-content:center;margin-bottom:16px">
-            <div style="position:relative;width:180px;height:180px">
-              <svg id="donutSvg" width="180" height="180" viewBox="0 0 180 180"></svg>
-              <div id="donutCenter" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
-                <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totaal</div>
-                <div id="donutTotal" style="font-family:Syne,sans-serif;font-size:14px;font-weight:800;color:var(--tx-1)">–</div>
-              </div>
-            </div>
-          </div>
-          <!-- Legend -->
-          <div id="donutLegend" style="display:flex;flex-direction:column;gap:6px"></div>
-        </div>
-
-        <!-- Stats -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:14px">Overzicht</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Posities</span>
-              <span id="statCount" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totale P&L</span>
-              <span id="statTotalPnl" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Beste positie</span>
-              <span id="statBest" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bull)">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Slechtste positie</span>
-              <span id="statWorst" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bear)">–</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Doelprijs calculator -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:12px">🎯 Doelprijs Calculator</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <select id="calcCoin" onchange="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
-              <option value="">Selecteer coin</option>
-            </select>
-            <input type="number" id="calcTarget" placeholder="Doelprijs in $" oninput="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
-            <div class="calc-result" id="calcResult" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-2);line-height:1.8"></div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-  </div>
-  </div><!-- /tab-portfolio -->
-
-  <!-- ═══ TAB: ALERTS ═══ -->
-  <div class="tab-pane" id="tab-alerts">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px">
-      <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)">
-        <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:16px">🔔 Nieuwe Alert</div>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <label style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1px">Coin</label>
-            <select id="alertCoin" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:12px;outline:none">
-              <option value="">— Selecteer coin —</option>
-            </select>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <label style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1px">Timeframe</label>
-            <select id="alertTF" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:12px;outline:none">
-              <option value="any">Elke timeframe</option>
-              <option value="tf_1h">1H</option><option value="tf_4h">4H</option>
-              <option value="tf_1d">1D</option><option value="tf_1w">1W</option>
-            </select>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <label style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1px">Signaal wordt</label>
-            <select id="alertSignal" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:12px;outline:none">
-              <option value="bullish">🟢 Bullish</option>
-              <option value="bearish">🔴 Bearish</option>
-              <option value="neutral">🟡 Neutral</option>
-            </select>
-          </div>
-          <button class="analyse-btn" onclick="addAlert()" style="width:100%;margin-top:4px">+ Alert Toevoegen</button>
-        </div>
-      </div>
-      <div style="background:rgba(91,106,242,.06);border:1px solid rgba(91,106,242,.15);border-radius:14px;padding:20px">
-        <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:12px">ℹ️ Hoe werkt het?</div>
-        <div style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:var(--tx-2);line-height:1.9">
-          Alerts worden gecontroleerd bij elke auto-refresh.<br>
-          Bij signaalwijziging: toast-notificatie + browser push.<br><br>
-          Opgeslagen in localStorage, actief zolang de pagina open is.
-        </div>
-        <button class="btn" onclick="requestNotificationPermission()" style="margin-top:14px;width:100%">🔔 Browser notificaties inschakelen</button>
-      </div>
-    </div>
-    <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;backdrop-filter:blur(10px)">
-      <div style="padding:13px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-        <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700">Actieve Alerts</div>
-        <button class="btn" onclick="clearAlerts()" style="font-size:9px;padding:4px 10px">Wis alle</button>
-      </div>
-      <div id="alertsList"><div class="empty-state"><div class="em-icon">🔕</div><p>Nog geen alerts</p></div></div>
-    </div>
-    <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;backdrop-filter:blur(10px);margin-top:14px">
-      <div style="padding:13px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-        <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700">Geschiedenis</div>
-        <button class="btn" onclick="clearAlertHistory()" style="font-size:9px;padding:4px 10px">Wis</button>
-      </div>
-      <div id="alertHistory"><div class="empty-state" style="padding:28px 20px"><div class="em-icon" style="font-size:26px">📭</div><p>Geen alerts getriggerd</p></div></div>
-    </div>
-  </div><!-- /tab-alerts -->
-
   </div><!-- /main-wrap -->
 </div><!-- /app -->
 <div class="ov" id="overlay" onclick="if(event.target===this)this.classList.remove('open')">
