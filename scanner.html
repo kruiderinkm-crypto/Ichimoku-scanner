@@ -3565,13 +3565,21 @@ function setWsStatus(connected) {
 // TAB SWITCHING
 // ═══════════════════════════════════════════════════════════
 function switchTab(name, el) {
-  document.querySelectorAll('
+  // Verberg alle tab-panes
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  // Deactiveer alle knoppen
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  // Activeer de juiste tab
+  const pane = document.getElementById('tab-' + name);
+  if (pane) pane.classList.add('active');
+  if (el) el.classList.add('active');
+  // Tab-specifieke acties
   if (name === 'portfolio') enrichAndRefresh?.();
   if (name === 'alerts')    renderAlerts?.();
   if (name === 'reversal')  { if (REVERSAL_SIGNALS.length === 0 && DATA.length > 0) runReversalScan(); else renderReversalTab?.(); }
-  if (name === 'bubbles')   setTimeout(() => typeof renderBubbles!=='undefined' && renderBubbles(), 60);
+  if (name === 'bubbles')   setTimeout(() => typeof renderBubbles !== 'undefined' && renderBubbles(), 60);
   if (name === 'signals')   { if (FLAGSHIP_SIGNALS.length === 0 && DATA.length > 0) runSignalScan(); else renderSignalsTab?.(); }
-  if (name === 'funding' && typeof fundingData!=='undefined' && Object.keys(fundingData).length===0) loadFundingRates?.();
+  if (name === 'funding' && typeof fundingData !== 'undefined' && Object.keys(fundingData).length === 0) loadFundingRates?.();
 }
 
 // ═══════════════════════════════════════════════════════════
