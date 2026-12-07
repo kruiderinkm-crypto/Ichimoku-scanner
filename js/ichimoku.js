@@ -114,14 +114,12 @@
     return bars.length && bars[bars.length - 1].t + tfMs > now ? bars.slice(0, -1) : bars;
   }
 
-  /** Label voor de UI (beschrijvend, geen signaal). */
+  /** Label voor de UI (beschrijvend, geen signaal): sterk >= 65, neutraal 35–65, zwak <= 35. */
   function label(score) {
     if (score !== score) return 'onvoldoende data';
-    if (score >= 85) return 'volledig bullish';
-    if (score >= 65) return 'bullish';
+    if (score >= 65) return 'sterk';
     if (score > 35) return 'neutraal';
-    if (score > 15) return 'bearish';
-    return 'volledig bearish';
+    return 'zwak';
   }
 
   return { components, scores, scoreOf, latest, dropOpenBar, label, lines, atrWilder, NAMES, TF_MS: { '4H': 4 * 3600e3, '12H': 12 * 3600e3, '1D': 24 * 3600e3 } };
