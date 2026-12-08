@@ -525,11 +525,76 @@ html, body {
 /* Scanner: geen padding, overflow hidden voor split */
 
 /* Alle andere tabs: scrollbaar met padding */
-.active,
-.active,
-.active,
-.active,
-.active,
+/* (hier stond een losse selectorlijst '.active,' zonder blok; verwijderd) */
+
+/* ══════════════════════════════════════════
+   VANTAGE-STRUCTUURSCORE (lijst + detail)
+══════════════════════════════════════════ */
+.vs-split { display:grid; grid-template-columns:minmax(330px,360px) 1fr; flex:1; overflow:hidden; min-height:0; }
+.vs-lijst { display:flex; flex-direction:column; border-right:1px solid var(--line); overflow:hidden; min-height:0; }
+.vs-detailpaneel { display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+.vs-kop, .coin-row.vs-rij { display:grid; grid-template-columns:24px minmax(0,1fr) 72px 40px 40px 40px; gap:4px; align-items:center; }
+.vs-kop { padding:6px 12px; font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--tx-3); border-bottom:1px solid var(--line); flex-shrink:0; }
+.vs-kop span:nth-child(n+4) { text-align:center; }
+.vs-sort { cursor:pointer; user-select:none; }
+.vs-sort:hover, .vs-sort.actief { color:var(--acc); }
+.vs-sort.actief::after { content:' ▾'; }
+.vs-uitleg { padding:4px 12px; font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--tx-3); border-bottom:1px solid var(--line); flex-shrink:0; }
+.vs-cel { display:block; text-align:center; font-size:11px; font-weight:700; border-radius:4px; padding:3px 0; font-family:'JetBrains Mono',monospace; }
+.vs-cel.leeg { color:var(--tx-3); font-weight:400; }
+.vs-terug { display:none; background:var(--ink-3); border:1px solid var(--line); color:var(--tx-2); border-radius:6px; padding:5px 10px; font-family:'JetBrains Mono',monospace; font-size:10px; margin-bottom:10px; cursor:pointer; }
+.vs-detail { padding:12px 20px; border-bottom:1px solid var(--line); flex-shrink:0; font-family:'JetBrains Mono',monospace; }
+.vs-detail-kop { font-size:9px; color:var(--tx-3); letter-spacing:1px; margin-bottom:10px; }
+.vs-detail-kop span { color:var(--tx-2); }
+.vs-kaarten { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.vs-kaart { background:var(--ink-2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+.vs-kaart.leeg { opacity:.7; }
+.vs-kaart-kop { display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; color:var(--tx-2); }
+.vs-label { font-size:9px; padding:2px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:1px; }
+.vs-groot { font-family:'Courier New',monospace; font-size:34px; font-weight:700; line-height:1.1; margin:6px 0 4px; }
+.vs-groot small { font-size:11px; color:var(--tx-3); margin-left:3px; }
+.vs-balk { position:relative; height:6px; background:var(--ink-4); border-radius:3px; margin-bottom:10px; overflow:hidden; }
+.vs-balk div { height:100%; border-radius:3px; }
+.vs-balk i { position:absolute; top:0; width:1px; height:100%; background:rgba(255,255,255,.35); }
+.vs-ond { display:grid; grid-template-columns:22px 1fr 52px; gap:6px; align-items:start; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.04); font-size:10px; }
+.vs-code { color:var(--tx-3); }
+.vs-naam { color:var(--tx-1); }
+.vs-naam small { display:block; color:var(--tx-3); font-size:9px; }
+.vs-pt { text-align:right; font-weight:700; }
+.vs-som { font-size:9px; color:var(--tx-2); margin:6px 0 4px; text-align:right; }
+.vs-info { font-size:9px; color:var(--tx-3); margin-top:4px; line-height:1.5; }
+.vs-twist { font-size:9px; color:var(--tx-2); margin-top:4px; }
+.vs-twist.dichtbij { color:#ffb020; font-weight:700; }
+.vs-overig { font-size:9px; color:var(--tx-3); margin-top:10px; line-height:2; }
+.vs-chip { display:inline-block; background:var(--ink-3); border-radius:4px; padding:1px 7px; margin-left:4px; color:var(--tx-3); }
+.vs-disclaimer { font-size:9px; color:var(--tx-3); margin-top:8px; line-height:1.6; }
+.vs-disclaimer b { color:var(--tx-2); }
+
+/* Mobiel eerst: één kolom, lijst óf detail; kaarten in maximaal 2 kolommen */
+@media (max-width:860px) {
+  html, body { overflow:auto; }
+  .app { flex-direction:column; height:auto; min-height:100vh; width:100%; }
+  .sidebar { width:100%; height:auto; position:sticky; top:0; }
+  .sidebar { z-index:300; }
+  .sidebar .sidebar-nav { flex-direction:row; flex-wrap:wrap; padding:4px; gap:2px; flex:none; }
+  .sidebar .sidebar-nav .tab-btn { width:auto; padding:6px 9px; font-size:10px; gap:5px; }
+  .sidebar > div:not(.sidebar-brand) { display:none; }
+  .main-wrap { height:auto; min-height:calc(100vh - 60px); overflow:visible; }
+  #tab-scanner.active { overflow:visible; }
+  #macroBar { gap:8px !important; }
+  .vs-split { grid-template-columns:1fr; overflow:visible; }
+  .vs-lijst { border-right:none; overflow:visible; }
+  #coinList { overflow:visible !important; }
+  .vs-split:not(.detail-open) .vs-detailpaneel { display:none; }
+  .vs-split.detail-open .vs-lijst { display:none; }
+  .vs-detailpaneel, #detailContent { overflow:visible !important; }
+  .vs-terug { display:inline-block; }
+  .vs-kaarten { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .vs-detail { padding:12px; }
+}
+@media (max-width:520px) {
+  .vs-kaarten { grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
@@ -579,6 +644,11 @@ html, body {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
         </span>Portfolio
       </button>
+      <a class="tab-btn" id="botTab" style="display:none;text-decoration:none;color:inherit" target="_blank" rel="noopener noreferrer" href="#">
+        <span class="tab-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>
+        </span>Bot ↗
+      </a>
     </nav>
 
     <!-- Sidebar footer: status + timer -->
@@ -640,19 +710,21 @@ html, body {
   </div>
 
   <!-- ── SPLIT LAYOUT: lijst links + detail rechts ─────────── -->
-  <div style="display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;min-height:0;height:calc(100% - 42px)">
+  <div id="scannerSplit" class="vs-split">
 
     <!-- ── LIJST LINKS ──────────────────────────────────────── -->
-    <div style="display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden">
+    <div class="vs-lijst">
 
       <!-- Kolom headers -->
-      <div style="display:grid;grid-template-columns:28px 1fr 90px 58px 50px;padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);border-bottom:1px solid var(--line);flex-shrink:0">
-        <span>#</span>
+      <div class="vs-kop">
+        <span class="vs-sort" onclick="sorteerOp('rank')">#</span>
         <span>Token</span>
-        <span style="text-align:right">Prijs</span>
-        <span style="text-align:right">24H</span>
-        <span style="text-align:right">Score</span>
+        <span class="vs-sort" style="text-align:right" onclick="sorteerOp('price')">Prijs</span>
+        <span class="vs-sort" data-sort="vs4H" onclick="sorteerOp('vs4H')" title="Structuurscore 4H — klik om te sorteren">4H</span>
+        <span class="vs-sort" data-sort="vs12H" onclick="sorteerOp('vs12H')" title="Structuurscore 12H — klik om te sorteren">12H</span>
+        <span class="vs-sort" data-sort="vs1D" onclick="sorteerOp('vs1D')" title="Structuurscore 1D — klik om te sorteren">1D</span>
       </div>
+      <div class="vs-uitleg">Structuurscore 0–100 · gesloten candles · beschrijvend, geen koopsignaal</div>
 
       <!-- Coin rijen (scrollbaar) -->
       <div id="coinList" style="overflow-y:auto;flex:1">
@@ -670,7 +742,7 @@ html, body {
     </div>
 
     <!-- ── DETAIL RECHTS ─────────────────────────────────────── -->
-    <div id="coinDetail" style="display:flex;flex-direction:column;overflow:hidden">
+    <div id="coinDetail" class="vs-detailpaneel">
 
       <!-- Lege staat -->
       <div id="detailEmpty" style="flex:1;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-3)">
@@ -678,11 +750,12 @@ html, body {
       </div>
 
       <!-- Detail inhoud (verborgen tot selectie) -->
-      <div id="detailContent" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div id="detailContent" style="display:none;flex-direction:column;flex:1;overflow-y:auto">
 
         <!-- Detail header: naam + prijs + 24H -->
         <div id="detailHeader" style="padding:14px 20px 12px;border-bottom:1px solid var(--line);flex-shrink:0">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+          <button class="vs-terug" onclick="sluitDetail()">← Terug naar lijst</button>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
             <img id="detailImg" src="" width="28" height="28" style="border-radius:50%">
             <span id="detailName" style="font-family:Syne,sans-serif;font-size:18px;font-weight:800;color:var(--tx-1)"></span>
             <span id="detailSym" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-3)"></span>
@@ -695,16 +768,19 @@ html, body {
           </div>
         </div>
 
-        <!-- TF grid: 7 timeframes -->
-        <div style="padding:12px 20px;border-bottom:1px solid var(--line);flex-shrink:0">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);margin-bottom:8px;letter-spacing:1px">TIMEFRAMES</div>
-          <div id="detailTFs" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
-        </div>
+        <!-- Structuurscore 4H · 12H · 1D met opbouw per onderdeel -->
+        <div id="detailScores" class="vs-detail"></div>
 
-        <!-- TradingView chart -->
-        <div style="flex:1;min-height:0;padding:0">
+        <!-- Ichimoku-grafiek (TradingView, Ichimoku Cloud 9/26/52) -->
+        <div style="padding:0 20px 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-3);letter-spacing:1px;margin-right:4px">ICHIMOKU-GRAFIEK</span>
+          <button class="tv-tf-btn vs-tfknop" data-iv="4H">4H</button>
+          <button class="tv-tf-btn vs-tfknop" data-iv="12H">12H</button>
+          <button class="tv-tf-btn vs-tfknop" data-iv="1D">1D</button>
+        </div>
+        <div style="flex-shrink:0;min-height:450px;padding:0">
           <div id="detailKumoWalk" style="display:none"></div>
-          <div id="tradingview_widget" style="height:100%;min-height:260px"></div>
+          <div id="tradingview_widget" style="height:450px"></div>
         </div>
 
       </div>
@@ -1059,147 +1135,6 @@ html, body {
   </div>
   </div><!-- /tab-portfolio -->
 
-    <!-- ── Tab: Portfolio ── -->
-    <div class="tab-pane">
-<div id="portDashboard">
-
-    <!-- ── HEADER: Total Worth ── -->
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
-      <div>
-        <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">Totale Waarde</div>
-        <div style="font-family:Syne,sans-serif;font-size:36px;font-weight:800;color:var(--tx-1);line-height:1" id="portTotalVal">–</div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-          <span id="portDelta" style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:600">–</span>
-          <span id="portDeltaPct" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">–</span>
-          <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">All Time</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button class="btn" onclick="resetAndReload()" style="font-size:9px;padding:5px 12px">↺ Reset</button>
-        <button class="btn" onclick="clearPortfolio()" style="font-size:9px;padding:5px 12px">🗑 Wis</button>
-        <button class="analyse-btn" id="analyseBtn" onclick="runAnalysis()" disabled>✦ Analyseer</button>
-      </div>
-    </div>
-
-    <!-- ── MAIN GRID ── -->
-    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
-
-      <!-- LEFT: Assets table -->
-      <div>
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;overflow:hidden;backdrop-filter:blur(10px)">
-
-          <!-- Assets header -->
-          <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between">
-            <div>
-              <span style="font-family:Syne,sans-serif;font-size:14px;font-weight:700">Assets</span>
-              <span id="portAssetsVal" style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--tx-3);margin-left:10px">–</span>
-            </div>
-            <div style="display:flex;gap:8px">
-              <!-- Manual add -->
-              <div style="display:flex;gap:6px;align-items:center">
-                <input id="manSymbol" placeholder="BTC" style="width:56px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none" oninput="this.value=this.value.toUpperCase()">
-                <input id="manAmount" placeholder="Aantal" type="number" style="width:80px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
-                <input id="manAvgBuy" placeholder="Avg Buy $" type="number" style="width:90px;background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:5px 8px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none">
-                <button class="btn" onclick="addManual()" style="padding:5px 10px;font-size:10px">+ Add</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Assets table -->
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;min-width:600px">
-              <thead>
-                <tr style="background:var(--ink-2)">
-                  <th style="padding:10px 20px;text-align:left;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Naam</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Aantal</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">24H</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Prijs</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Totaal</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Gem. Aankoop</th>
-                  <th style="padding:10px 12px;text-align:right;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">P&L</th>
-                  <th style="padding:10px 12px;text-align:center;font-family:JetBrains Mono,monospace;font-size:8px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:1.2px;border-bottom:1px solid var(--line)">Ichimoku</th>
-                  <th style="padding:10px 12px;border-bottom:1px solid var(--line)"></th>
-                </tr>
-              </thead>
-              <tbody id="portAssetsBody">
-                <tr><td colspan="9" style="text-align:center;padding:40px;font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-3)">Portfolio laden...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- AI Analysis -->
-        <div class="ai-section" id="aiSection" style="display:none">
-          <div class="ai-head">
-            <h3>✦ AI Analyse &amp; Aanbevelingen <span class="ai-badge">Claude AI</span></h3>
-            <button class="btn" onclick="runAnalysis()" style="font-size:9px;padding:4px 10px">↻ Heranalyseer</button>
-          </div>
-          <div class="ai-body" id="aiBody">
-            <div class="ai-loading"><div class="ai-sp"></div>Analyse wordt uitgevoerd...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: Donut chart + stats -->
-      <div style="display:flex;flex-direction:column;gap:14px">
-
-        <!-- Donut chart -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:16px">Allocatie</div>
-          <div style="display:flex;justify-content:center;margin-bottom:16px">
-            <div style="position:relative;width:180px;height:180px">
-              <svg id="donutSvg" width="180" height="180" viewBox="0 0 180 180"></svg>
-              <div id="donutCenter" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
-                <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totaal</div>
-                <div id="donutTotal" style="font-family:Syne,sans-serif;font-size:14px;font-weight:800;color:var(--tx-1)">–</div>
-              </div>
-            </div>
-          </div>
-          <!-- Legend -->
-          <div id="donutLegend" style="display:flex;flex-direction:column;gap:6px"></div>
-        </div>
-
-        <!-- Stats -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:14px">Overzicht</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Posities</span>
-              <span id="statCount" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Totale P&L</span>
-              <span id="statTotalPnl" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Beste positie</span>
-              <span id="statBest" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bull)">–</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Slechtste positie</span>
-              <span id="statWorst" style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;color:var(--bear)">–</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Doelprijs calculator -->
-        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:16px;backdrop-filter:blur(10px)">
-          <div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;margin-bottom:12px">🎯 Doelprijs Calculator</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <select id="calcCoin" onchange="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
-              <option value="">Selecteer coin</option>
-            </select>
-            <input type="number" id="calcTarget" placeholder="Doelprijs in $" oninput="calcTarget()" style="background:var(--ink-3);border:1px solid var(--line);color:var(--tx-1);padding:7px 10px;border-radius:6px;font-family:JetBrains Mono,monospace;font-size:11px;outline:none;width:100%">
-            <div class="calc-result" id="calcResult" style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--tx-2);line-height:1.8"></div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-  </div>
-  </div><!-- /tab-portfolio -->
-
     <!-- ── Tab: Alerts (verborgen) ── -->
     <div class="tab-pane" id="tab-alerts">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px">
@@ -1271,6 +1206,7 @@ html, body {
   </div>
 </div>
 
+<script src="js/ichimoku.js"></script>
 <script>
 
 // ═══════════════════════════════════════════════════════════
@@ -1345,16 +1281,13 @@ function P() {
 }
 
 // ═══════════════════════════════════════════════════════════
-// ICHIMOKU
-// Matches Pine Script exactly:
-//   donchian(len) => math.avg(ta.lowest(len), ta.highest(len))
-//   conversionLine = donchian(9)
-//   baseLine = donchian(26)
-//   leadLine1 = avg(conversion, base)  [plotted offset +25]
-//   leadLine2 = donchian(52)           [plotted offset +25]
-//   chikou = close                     [plotted offset -25]
+// ICHIMOKU — Vantage-structuurscore (js/ichimoku.js, window.VantageIchimoku)
+// Eén definitie voor de hele site, identiek aan het onderzoek VANTAGE-SCORE-01 en de
+// TradingView-indicator "Vantage structuurscore": score 0–100 = 50 + 50 × gemiddelde van C1–C6.
+// Alleen GESLOTEN candles. Beschrijvend, geen koopsignaal.
 // ═══════════════════════════════════════════════════════════
 
+// Hulpfunctie Donchian-midden (nog gebruikt door profiel 2)
 function donchian(candles, len, idx) {
   const s = Math.max(0, idx - len + 1);
   let hi = -Infinity, lo = Infinity;
@@ -1365,180 +1298,95 @@ function donchian(candles, len, idx) {
   return (hi + lo) / 2;
 }
 
-function computeIchimoku(candles) {
-  const { tenkan: tLen, kijun: kLen, senkou: sLen, disp } = P();
-  const n = candles.length;
+const VI = window.VantageIchimoku;
+const VS_MIN_CANDLES = 130;                          // minimaal aantal GESLOTEN candles per timeframe
+const VS_TFS = [                                     // de drie timeframes van de structuurscore
+  { k: '4H',  iv: '4h',  tfKey: 'tf_4h'  },
+  { k: '12H', iv: '12h', tfKey: 'tf_12h' },
+  { k: '1D',  iv: '1d',  tfKey: 'tf_1d'  },
+];
+const TF_KEY_MS = { tf_1h: 36e5, tf_4h: 4 * 36e5, tf_12h: 12 * 36e5, tf_1d: 864e5, tf_3d: 3 * 864e5, tf_1w: 7 * 864e5, tf_2w: 14 * 864e5 };
+const VS_KLEUR = { sterk: '#26a69a', neutraal: '#8a93a6', zwak: '#ef5350' };
+const VS_BG    = { sterk: 'rgba(38,166,154,.14)', neutraal: 'rgba(138,147,166,.12)', zwak: 'rgba(239,83,80,.14)' };
 
-  const minBars = sLen + disp - 1; // = 77 with defaults
-  if (n < minBars) return { err: `Need ${minBars} candles, have ${n}` };
-
-  const tenkan  = new Array(n).fill(NaN);
-  const kijun   = new Array(n).fill(NaN);
-  const spanA   = new Array(n + disp).fill(NaN);
-  const spanB   = new Array(n + disp).fill(NaN);
-
-  for (let i = 0; i < n; i++) {
-    if (i >= tLen - 1) tenkan[i] = donchian(candles, tLen, i);
-    if (i >= kLen - 1) kijun[i]  = donchian(candles, kLen, i);
-    if (!isNaN(tenkan[i]) && !isNaN(kijun[i])) {
-      spanA[i + disp - 1] = (tenkan[i] + kijun[i]) / 2;
-    }
-    if (i >= sLen - 1) {
-      spanB[i + disp - 1] = donchian(candles, sLen, i);
-    }
+// Kumo twist in de al bekende toekomstige kumo (komende 25 candles)? → { over: n candles, naar: 'groen'|'rood' } of null
+function kumoTwist(bars) {
+  const { sa, sb } = VI.lines(bars), i = bars.length - 1;
+  const sg = x => (x > 0 ? 1 : x < 0 ? -1 : 0);
+  if (i < 25 || !(sa[i - 25] === sa[i - 25]) || !(sb[i - 25] === sb[i - 25])) return null;
+  const nu = sg(sa[i - 25] - sb[i - 25]);
+  for (let k = 1; k <= 25; k++) {
+    const j = i - 25 + k, s = sg(sa[j] - sb[j]);
+    if (s !== 0 && s !== nu) return { over: k, naar: s > 0 ? 'groen' : 'rood' };
   }
+  return null;
+}
 
-  const ci    = n - 1;
-  const price = candles[ci].c;
-  const kumoA = spanA[ci];
-  const kumoB = spanB[ci];
+// Opbouw per onderdeel als tekstregels (vervangt de oude checklist)
+function vsRegels(p) {
+  const r = [];
+  const t = (v, plus, min, nul) => ({ t: v > 0 ? plus : v < 0 ? min : nul, s: v > 0 ? '+' : v < 0 ? '-' : '0' });
+  r.push(t(p.C1, 'Prijs boven Kumo', 'Prijs onder Kumo', 'Prijs in Kumo'));
+  r.push(t(p.C2, 'Tenkan > Kijun', 'Tenkan < Kijun', 'Tenkan = Kijun'));
+  r.push(t(p.C3, 'Chikou boven prijs', 'Chikou onder prijs', 'Chikou gelijk aan prijs'));
+  r.push(t(p.C4, 'Chikou boven cloud', 'Chikou onder cloud', 'Chikou in cloud'));
+  r.push(t(p.C5, 'Toekomstige cloud groen', 'Toekomstige cloud rood', 'Toekomstige cloud vlak'));
+  r.push(t(p.C6, 'Kijun-sen stijgend', 'Kijun-sen dalend', 'Kijun-sen vlak'));
+  return r;
+}
 
-  let score = 0;
-  const sigs = [];
+// Structuurscore van een reeks candles. Laatste candle loopt mogelijk nog: tfKey bepaalt de duur.
+// Geeft { score (0–100), label, punten, C1..C6, kijunAfstandATR, twist, n, t } of { fout }.
+function structuurScore(candles, tfKey) {
+  const ms = TF_KEY_MS[tfKey];
+  const gesloten = ms ? VI.dropOpenBar(candles, ms) : candles;
+  if (gesloten.length < VS_MIN_CANDLES) return { fout: `Te weinig gesloten candles (${gesloten.length}, nodig ${VS_MIN_CANDLES})`, n: gesloten.length };
+  const p = VI.latest(gesloten);
+  if (!p || !(p.score === p.score)) return { fout: 'Onvoldoende data', n: gesloten.length };
+  return { ...p, label: VI.label(p.score), twist: kumoTwist(gesloten), n: gesloten.length, prijs: gesloten[gesloten.length - 1].c };
+}
 
-  // ── 1. PRIJS vs CLOUD (±2) ────────────────────────────────────────────
-  if (!isNaN(kumoA) && !isNaN(kumoB)) {
-    const top      = Math.max(kumoA, kumoB);
-    const bot      = Math.min(kumoA, kumoB);
-    const thickness = top - bot;
-
-    if (price > top) {
-      // Bonus: hoe ver boven de cloud, gewogen door clouddikte
-      const distRatio = Math.min((price - top) / (top * 0.05), 1); // max bij 5% boven
-      score += 2 + distRatio * 0.5;
-      sigs.push({t:'Prijs boven Kumo', s:'+'});
-      // Dunne cloud = makkelijker gepasseerd = iets minder sterk signaal
-      if (thickness / price < 0.005) sigs.push({t:'Cloud dun (voorzichtig)', s:'0'});
-    } else if (price < bot) {
-      const distRatio = Math.min((bot - price) / (bot * 0.05), 1);
-      score -= 2 + distRatio * 0.5;
-      sigs.push({t:'Prijs onder Kumo', s:'-'});
-      if (thickness / price < 0.005) sigs.push({t:'Cloud dun (voorzichtig)', s:'0'});
-    } else {
-      // Prijs IN de cloud — positie bepaalt richting
-      const posInCloud = (price - bot) / (thickness || 1);
-      if (posInCloud > 0.65) {
-        score += 0.5; // Bovenste deel van cloud — licht bullish
-        sigs.push({t:'Prijs in Kumo (bovenste deel)', s:'+'});
-      } else if (posInCloud < 0.35) {
-        score -= 0.5; // Onderste deel van cloud — licht bearish
-        sigs.push({t:'Prijs in Kumo (onderste deel)', s:'-'});
-      } else {
-        sigs.push({t:'Prijs in Kumo (midden)', s:'0'});
-      }
-    }
-  }
-
-  // ── 2. TENKAN/KIJUN CROSS (±1.5) ─────────────────────────────────────
-  // Verse cross is sterker dan een al lang bestaande situatie
-  if (!isNaN(tenkan[ci]) && !isNaN(kijun[ci])) {
-    const tkDiff    = tenkan[ci] - kijun[ci];
-    const prevTkDiff = ci > 0 && !isNaN(tenkan[ci-1]) && !isNaN(kijun[ci-1])
-      ? tenkan[ci-1] - kijun[ci-1] : tkDiff;
-
-    if (tkDiff > 0) {
-      // Verse bullish cross (TK net boven KJ)?
-      if (prevTkDiff <= 0) {
-        score += 1.5; sigs.push({t:'Verse bullish TK cross!', s:'+'});
-      } else {
-        score += 1; sigs.push({t:'Tenkan > Kijun', s:'+'});
-      }
-    } else if (tkDiff < 0) {
-      if (prevTkDiff >= 0) {
-        score -= 1.5; sigs.push({t:'Verse bearish TK cross!', s:'-'});
-      } else {
-        score -= 1; sigs.push({t:'Tenkan < Kijun', s:'-'});
-      }
-    } else {
-      sigs.push({t:'Tenkan = Kijun', s:'0'});
-    }
-  }
-
-  // ── 3. CHIKOU vs HISTORISCHE PRIJS (±1) ──────────────────────────────
-  const chRef = ci - (disp - 1);
-  if (chRef >= 0) {
-    if      (price > candles[chRef].c) { score += 1; sigs.push({t:'Chikou boven prijs (26 bars)', s:'+'}); }
-    else if (price < candles[chRef].c) { score -= 1; sigs.push({t:'Chikou onder prijs (26 bars)', s:'-'}); }
-  }
-
-  // ── 4. CHIKOU vs CLOUD VAN 26 BARS GELEDEN (±1) ──────────────────────
-  // Dit is jouw terechte punt — Chikou moet ook de cloud passeren
-  // De cloud 26 bars geleden = spanA[chRef] en spanB[chRef]
-  if (chRef >= 0) {
-    const chKumoA = spanA[chRef];
-    const chKumoB = spanB[chRef];
-    if (!isNaN(chKumoA) && !isNaN(chKumoB)) {
-      const chTop = Math.max(chKumoA, chKumoB);
-      const chBot = Math.min(chKumoA, chKumoB);
-      // Chikou = huidige prijs, geplot 26 bars terug
-      if      (price > chTop) { score += 1; sigs.push({t:'Chikou boven cloud (26 bars)', s:'+'}); }
-      else if (price < chBot) { score -= 1; sigs.push({t:'Chikou onder cloud (26 bars)', s:'-'}); }
-      else                    {             sigs.push({t:'Chikou in cloud (26 bars) — onbevestigd', s:'0'}); }
-    }
-  }
-
-  // ── 5. TOEKOMSTIGE CLOUD KLEUR (±1) ──────────────────────────────────
-  const fA = spanA[ci + disp - 1];
-  const fB = spanB[ci + disp - 1];
-  if (!isNaN(fA) && !isNaN(fB)) {
-    if      (fA > fB) { score += 1; sigs.push({t:'Toekomstige cloud groen', s:'+'}); }
-    else if (fA < fB) { score -= 1; sigs.push({t:'Toekomstige cloud rood', s:'-'}); }
-  }
-
-  // ── 6. KIJUN TREND + HOEK (±0.5) ─────────────────────────────────────
-  const lb = Math.min(5, ci);
-  if (!isNaN(kijun[ci]) && !isNaN(kijun[ci - lb])) {
-    const kSlope = (kijun[ci] - kijun[ci - lb]) / kijun[ci]; // relatieve slope
-    if (kSlope > 0.002) {
-      score += 0.5;
-      sigs.push({t:'Kijun-sen stijgend', s:'+'});
-    } else if (kSlope < -0.002) {
-      score -= 0.5;
-      sigs.push({t:'Kijun-sen dalend', s:'-'});
-    } else {
-      sigs.push({t:'Kijun-sen vlak', s:'0'});
-    }
-  }
-
-  // ── 7A. SENKOU A SLOPE — expanderende/krimpende cloud ───────────────
-  // Vergelijk huidige future cloud met die van 5 bars geleden
-  const prevFuture = ci - 5;
-  if (prevFuture >= 0 && !isNaN(spanA[prevFuture + disp - 1]) && !isNaN(spanB[prevFuture + disp - 1])) {
-    const prevThick  = Math.abs(spanA[prevFuture + disp - 1] - spanB[prevFuture + disp - 1]);
-    const currThick  = Math.abs((spanA[ci + disp - 1] || 0) - (spanB[ci + disp - 1] || 0));
-    if (!isNaN(fA) && !isNaN(fB) && fA > fB) {
-      // Bullish cloud
-      if (currThick > prevThick * 1.05) sigs.push({t:'Bullish cloud expandeert — momentum neemt toe', s:'+'});
-      else if (currThick < prevThick * 0.95) sigs.push({t:'Bullish cloud krimpt — momentum zwakt', s:'0'});
-    } else if (!isNaN(fA) && !isNaN(fB) && fA < fB) {
-      // Bearish cloud
-      if (currThick > prevThick * 1.05) sigs.push({t:'Bearish cloud expandeert — neerwaartse druk neemt toe', s:'-'});
-      else if (currThick < prevThick * 0.95) sigs.push({t:'Bearish cloud krimpt — bearish momentum zwakt', s:'0'});
-    }
-  }
-
-  // ── 7. CLOUD DIKTE MELDING ────────────────────────────────────────────
-  if (!isNaN(kumoA) && !isNaN(kumoB)) {
-    const thickness = Math.abs(kumoA - kumoB);
-    const thickRatio = thickness / price;
-    if (thickRatio > 0.04 && price > Math.max(kumoA, kumoB)) {
-      sigs.push({t:`Dikke cloud onder prijs — sterke support (${(thickRatio*100).toFixed(1)}%)`, s:'+'});
-    } else if (thickRatio > 0.04 && price < Math.min(kumoA, kumoB)) {
-      sigs.push({t:`Dikke cloud boven prijs — sterke weerstand (${(thickRatio*100).toFixed(1)}%)`, s:'-'});
-    }
-  }
-
-  const verdict = score >= 2 ? 'bullish' : score <= -2 ? 'bearish' : 'neutral';
-
+// Resultaat in het formaat dat de rest van de scanner verwacht (verdict/score/sigs/vals).
+// score wordt teruggeschaald naar de oude schaal −5,5 … +5,5 zodat bestaande features blijven werken.
+function ichiUitScore(v) {
+  if (!v || v.fout) return { err: v ? v.fout : 'Geen data' };
   return {
-    verdict, score, sigs, n,
-    vals: {
-      price, tenkan: tenkan[ci], kijun: kijun[ci],
-      senkouA: kumoA, senkouB: kumoB,
-      cloudTop: (!isNaN(kumoA)&&!isNaN(kumoB)) ? Math.max(kumoA,kumoB) : NaN,
-      cloudBot: (!isNaN(kumoA)&&!isNaN(kumoB)) ? Math.min(kumoA,kumoB) : NaN,
-    }
+    verdict: v.label === 'sterk' ? 'bullish' : v.label === 'zwak' ? 'bearish' : 'neutral',
+    score: (v.score - 50) / 50 * 5.5,
+    sigs: vsRegels(v), n: v.n, vs: v,
+    vals: { price: v.prijs, tenkan: v.tenkan, kijun: v.kijun, senkouA: NaN, senkouB: NaN, cloudTop: v.kumoBoven, cloudBot: v.kumoOnder },
   };
+}
+
+function computeIchimoku(candles, tfKey) {
+  return ichiUitScore(structuurScore(candles, tfKey));
+}
+
+// Binance USDT-M futures (zelfde bron als het onderzoek). Ook symbolen met voorvoegsel 1000 (bv. 1000PEPEUSDT).
+const FAPI_BASE = 'https://fapi.binance.com/fapi/v1';
+async function fetchFapi(symbol, interval, limit = 300) {
+  const data = await apiFetch(`${FAPI_BASE}/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, 10000);
+  return data.map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+}
+const FAPI_SYMBOOL = {}; // spot-symbool → futures-symbool dat werkte
+async function vantageScores(bnSymbol) {
+  const uit = {};
+  const probeer = async (iv) => {
+    const kandidaten = FAPI_SYMBOOL[bnSymbol] ? [FAPI_SYMBOOL[bnSymbol]] : [bnSymbol, '1000' + bnSymbol];
+    let laatste;
+    for (const s of kandidaten) {
+      try { const b = await fetchFapi(s, iv); FAPI_SYMBOOL[bnSymbol] = s; return { bars: b, symbool: s }; }
+      catch (e) { laatste = e; }
+    }
+    throw laatste;
+  };
+  await Promise.all(VS_TFS.map(async tf => {
+    try {
+      const { bars, symbool } = await probeer(tf.iv);
+      uit[tf.k] = { ...structuurScore(bars, tf.tfKey), symbool, bars };
+    } catch (e) { uit[tf.k] = { fout: 'Geen Binance-futures-data (' + String(e.message || e).slice(0, 40) + ')' }; }
+  }));
+  return uit;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2022,7 +1870,7 @@ async function scan() {
             continue;
           }
 
-          const result = computeIchimoku(candles);
+          const result = computeIchimoku(candles, tf.key);
 
           if (result.err) {
             tfR[tf.key] = { verdict:'neutral', score:0, sigs:[{t:result.err,s:'0'}], n:candles.length, vals:{} };
@@ -2039,6 +1887,24 @@ async function scan() {
         }
       }
 
+      // Vantage-structuurscore 4H/12H/1D op Binance USDT-M futures (zelfde bron als het onderzoek).
+      // Waar beschikbaar vervangt die de spot-berekening van die timeframes, zodat lijst, detail en
+      // de overige features dezelfde score gebruiken.
+      let vs = null;
+      if (!NOT_ON_BINANCE.has(c.id)) {
+        vs = await vantageScores(bnSym);
+        for (const tf of VS_TFS) {
+          const v = vs[tf.k];
+          if (v && !v.fout) {
+            const oud = tfR[tf.tfKey];
+            if (oud && !oud.err && oud.vs) { tScore -= oud.score; tCount--; }
+            tfR[tf.tfKey] = ichiUitScore(v);
+            tScore += tfR[tf.tfKey].score; tCount++;
+          }
+        }
+        for (const tf of VS_TFS) if (vs[tf.k]) delete vs[tf.k].bars; // candles niet bewaren
+      }
+
       const avg = tCount > 0 ? tScore / tCount : 0;
       const ov = avg >= 1.5 ? 'bullish' : avg <= -1.5 ? 'bearish' : 'neutral';
 
@@ -2053,6 +1919,7 @@ async function scan() {
         mcap: c.market_cap,
         vol: c.total_volume,
         ...tfR, avgScore:avg, verdict:ov,
+        vs: vs || { '4H': { fout: 'Niet op Binance-futures' }, '12H': { fout: 'Niet op Binance-futures' }, '1D': { fout: 'Niet op Binance-futures' } },
       });
 
       renderCoinList();
@@ -2818,6 +2685,19 @@ function setFilt(v, el) {
 }
 
 // ── renderCoinList: bouw de lijst links ────────────────────────────────────
+// Per coin drie structuurscores (4H/12H/1D) met label en kleur; sorteerbaar per timeframe.
+function vsWaarde(c, k) { const v = c.vs && c.vs[k]; return v && !v.fout ? v.score : NaN; }
+function vsCel(c, k) {
+  const v = c.vs && c.vs[k];
+  if (!v || v.fout) return `<span class="vs-cel leeg" data-vs="${k}" title="${k}: ${v ? v.fout : 'nog geen data'}">–</span>`;
+  return `<span class="vs-cel" data-vs="${k}" title="${k}: ${v.score.toFixed(1)} · ${v.label}" style="color:${VS_KLEUR[v.label]};background:${VS_BG[v.label]}">${Math.round(v.score)}</span>`;
+}
+function sorteerOp(k) {
+  if (srt.k === k) srt.d = srt.d === 'asc' ? 'desc' : 'asc';
+  else { srt.k = k; srt.d = k.startsWith('vs') ? 'desc' : 'asc'; }
+  document.querySelectorAll('.vs-kop [data-sort]').forEach(e => e.classList.toggle('actief', e.dataset.sort === srt.k));
+  renderCoinList();
+}
 function renderCoinList() {
   const container = document.getElementById('coinList');
   if (!container) return;
@@ -2828,11 +2708,17 @@ function renderCoinList() {
   else if (filt === 'bearish') d = d.filter(c => c.verdict === 'bearish');
   else if (filt === 'neutral') d = d.filter(c => c.verdict === 'neutral');
 
-  // Sort
-  if (srt.k === 'rank') d.sort((a,b) => srt.d==='asc' ? a.rank-b.rank : b.rank-a.rank);
-  else if (srt.k === 'price') d.sort((a,b) => srt.d==='asc' ? a.price-b.price : b.price-a.price);
-  else if (srt.k === 'score') d.sort((a,b) => srt.d==='asc' ? a.avgScore-b.avgScore : b.avgScore-a.avgScore);
-  else if (srt.k === 'change24h') d.sort((a,b) => srt.d==='asc' ? (a.change24h||0)-(b.change24h||0) : (b.change24h||0)-(a.change24h||0));
+  // Sort (coins zonder score altijd onderaan)
+  const r = srt.d === 'asc' ? 1 : -1;
+  if (srt.k.startsWith('vs')) {
+    const k = srt.k.slice(2);
+    d.sort((a, b) => { const x = vsWaarde(a, k), y = vsWaarde(b, k);
+      if (x !== x && y !== y) return a.rank - b.rank; if (x !== x) return 1; if (y !== y) return -1; return (x - y) * r || a.rank - b.rank; });
+  }
+  else if (srt.k === 'price') d.sort((a,b) => (a.price - b.price) * r);
+  else if (srt.k === 'score') d.sort((a,b) => (a.avgScore - b.avgScore) * r);
+  else if (srt.k === 'change24h') d.sort((a,b) => ((a.change24h||0) - (b.change24h||0)) * r);
+  else d.sort((a,b) => (a.rank - b.rank) * r);
 
   if (d.length === 0) {
     container.innerHTML = '<div style="text-align:center;padding:40px;font-family:JetBrains Mono,monospace;font-size:10px;color:var(--tx-3)">Geen coins gevonden</div>';
@@ -2844,26 +2730,21 @@ function renderCoinList() {
 
   container.innerHTML = d.map(c => {
     const up  = (c.change24h||0) >= 0;
-    const col = c.verdict==='bullish'?'#26a69a':c.verdict==='bearish'?'#ef5350':'var(--tx-3)';
-    const scoreCol = c.avgScore > 0.5 ? '#26a69a' : c.avgScore < -0.5 ? '#ef5350' : 'var(--tx-3)';
     const isSelected = c.id === selected;
-
-    return `<div class="coin-row${isSelected?' selected':''}"
+    return `<div class="coin-row vs-rij${isSelected?' selected':''}"
       data-id="${c.id}" data-sym="${c.symbol.toLowerCase()}" data-name="${c.name.toLowerCase()}"
       data-coin-id="${c.id}"
       onclick="showCoinDetail('${c.id}',this)">
       <span style="font-size:9px;color:var(--tx-3)">${c.rank}</span>
       <div style="display:flex;align-items:center;gap:6px;overflow:hidden">
-        <div style="width:6px;height:6px;border-radius:50%;background:${col};flex-shrink:0"></div>
-        <img src="${c.image}" width="16" height="16" style="border-radius:50%;flex-shrink:0">
+        ${c.image ? `<img src="${c.image}" width="16" height="16" style="border-radius:50%;flex-shrink:0" alt="">` : ''}
         <div style="overflow:hidden">
           <div style="font-size:11px;font-weight:700;color:var(--tx-1);white-space:nowrap">${c.symbol.toUpperCase()}</div>
-          <div style="font-size:9px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.exchange||''}</div>
+          <div style="font-size:9px;color:${up?'#26a69a':'#ef5350'};white-space:nowrap">${up?'+':''}${(c.change24h||0).toFixed(2)}%</div>
         </div>
       </div>
-      <span style="text-align:right;font-size:11px;color:var(--tx-1)">$${fmtP(c.price)}</span>
-      <span style="text-align:right;font-size:10px;color:${up?'#26a69a':'#ef5350'}">${up?'+':''}${(c.change24h||0).toFixed(2)}%</span>
-      <span style="text-align:right;font-size:11px;font-weight:700;color:${scoreCol}">${c.avgScore>0?'+':''}${c.avgScore.toFixed(1)}</span>
+      <span style="text-align:right;font-size:10px;color:var(--tx-1);overflow:hidden;text-overflow:ellipsis">$${fmtP(c.price)}</span>
+      ${vsCel(c,'4H')}${vsCel(c,'12H')}${vsCel(c,'1D')}
     </div>`;
   }).join('');
 }
@@ -2965,7 +2846,7 @@ function showCoinDetail(id, rowEl) {
   // Header
   const up = (c.change24h||0) >= 0;
   const col = c.verdict==='bullish'?'#26a69a':c.verdict==='bearish'?'#ef5350':'var(--tx-3)';
-  const vLabel = c.verdict==='bullish'?'BULLISH':c.verdict==='bearish'?'BEARISH':'NEUTRAAL';
+  const vLabel = c.verdict==='bullish'?'STRUCTUUR STERK':c.verdict==='bearish'?'STRUCTUUR ZWAK':'STRUCTUUR NEUTRAAL';
   const vBg = c.verdict==='bullish'?'rgba(38,166,154,.12)':c.verdict==='bearish'?'rgba(239,83,80,.12)':'var(--ink-3)';
 
   document.getElementById('detailImg').src    = c.image || '';
@@ -2981,26 +2862,10 @@ function showCoinDetail(id, rowEl) {
   vEl.style.background = vBg;
   vEl.style.color = col;
 
-  // TF grid
-  const tfKeys = [
-    {key:'tf_1h', label:'1H'}, {key:'tf_4h', label:'4H'}, {key:'tf_12h', label:'12H'},
-    {key:'tf_1d', label:'1D'}, {key:'tf_3d', label:'3D'}, {key:'tf_1w', label:'1W'},
-    {key:'tf_2w', label:'2W'},
-  ];
-  const tfContainer = document.getElementById('detailTFs');
-  if (tfContainer) {
-    tfContainer.innerHTML = tfKeys.map(tf => {
-      const r = c[tf.key];
-      if (!r) return `<div class="tf-detail neut"><div style="font-size:8px;color:var(--tx-3);margin-bottom:2px">${tf.label}</div><div style="font-size:9px;color:var(--tx-3)">—</div></div>`;
-      const cls   = r.verdict==='bullish'?'bull':r.verdict==='bearish'?'bear':'neut';
-      const vcol  = r.verdict==='bullish'?'#26a69a':r.verdict==='bearish'?'#ef5350':'var(--tx-3)';
-      const vlbl  = r.verdict==='bullish'?'BULL':r.verdict==='bearish'?'BEAR':'NEUT';
-      return `<div class="tf-detail ${cls}">
-        <div style="font-size:8px;color:var(--tx-3);margin-bottom:2px;font-family:'JetBrains Mono',monospace">${tf.label}</div>
-        <div style="font-size:9px;font-weight:700;color:${vcol};font-family:'JetBrains Mono',monospace">${vlbl}</div>
-      </div>`;
-    }).join('');
-  }
+  // Structuurscore 4H · 12H · 1D met opbouw per onderdeel
+  renderVsDetail(c);
+  const split = document.getElementById('scannerSplit');
+  if (split) split.classList.add('detail-open');
 
   // ── KUMO WALK SCORE in detail paneel ──────────────────────────────
   const kwContainer = document.getElementById('detailKumoWalk');
@@ -3042,9 +2907,76 @@ function showCoinDetail(id, rowEl) {
     }
   }
 
-  // TradingView chart
-  const tvPair = (c.exchange==='Bybit'?'BYBIT:':c.exchange==='Kraken'?'KRAKEN:':'BINANCE:') + c.symbol.toUpperCase() + 'USDT';
+  // Ichimoku-grafiek: dezelfde bron als de score (Binance USDT-M futures) als die er is
+  const fut = FAPI_SYMBOOL[c.bnSymbol];
+  const tvPair = fut ? 'BINANCE:' + fut + '.P'
+    : (c.exchange==='Bybit'?'BYBIT:':c.exchange==='Kraken'?'KRAKEN:':'BINANCE:') + c.symbol.toUpperCase() + 'USDT';
+  document.querySelectorAll('.vs-tfknop').forEach(btn => {
+    btn.onclick = () => setTVInterval(tvPair, btn.dataset.iv, btn);
+    btn.style.background = btn.dataset.iv === '4H' ? 'var(--acc)' : 'var(--ink-4)';
+    btn.style.color = btn.dataset.iv === '4H' ? '#000' : 'var(--tx-3)';
+  });
   if (typeof loadTVWidget === 'function') loadTVWidget(tvPair, '240');
+}
+
+// Mobiel: terug van detail naar lijst
+function sluitDetail() {
+  const split = document.getElementById('scannerSplit');
+  if (split) split.classList.remove('detail-open');
+}
+
+// Zoekveld boven de lijst (bestond in de HTML, de functie ontbrak)
+function renderSearch(q) {
+  q = (q || '').trim().toLowerCase();
+  document.querySelectorAll('#coinList .coin-row').forEach(r => {
+    r.style.display = !q || r.dataset.sym.includes(q) || r.dataset.name.includes(q) ? '' : 'none';
+  });
+}
+
+// ── Detail: structuurscore per timeframe ────────────────────────────────────
+const nlGetal = (x, d = 1) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d).replace('.', ',');
+const VS_ONDERDEEL_NAAM = { C1: 'Prijs t.o.v. kumo', C2: 'TK-relatie', C3: 'Chikou t.o.v. prijs', C4: 'Chikou t.o.v. kumo', C5: 'Toekomstige kumo', C6: 'Kijunhelling' };
+function vsKaart(k, v, symbool) {
+  if (!v || v.fout) return `<div class="vs-kaart leeg"><div class="vs-kaart-kop"><span>${k}</span></div>
+    <div style="font-size:10px;color:var(--tx-3);margin-top:8px">${v ? v.fout : 'Nog geen data'}</div></div>`;
+  const kl = VS_KLEUR[v.label], regels = vsRegels(v);
+  const rijen = ['C1','C2','C3','C4','C5','C6'].map((c, i) => {
+    const pt = v.punten[c], col = pt > 0.005 ? '#26a69a' : pt < -0.005 ? '#ef5350' : 'var(--tx-3)';
+    return `<div class="vs-ond"><span class="vs-code">${c}</span><span class="vs-naam">${VS_ONDERDEEL_NAAM[c]}<small>${regels[i].t}</small></span>
+      <span class="vs-pt" style="color:${col}">${pt > 0.005 ? '+' : ''}${nlGetal(pt, 2)}</span></div>`;
+  }).join('');
+  const ka = v.kijunAfstandATR;
+  const twist = v.twist
+    ? `<div class="vs-twist${v.twist.over <= 5 ? ' dichtbij' : ''}">${v.twist.over <= 5 ? '⚠ ' : ''}Kumo twist over ${v.twist.over} candle${v.twist.over === 1 ? '' : 's'} (kumo wordt ${v.twist.naar})</div>`
+    : `<div class="vs-info">Geen kumo twist in de komende 25 candles</div>`;
+  const tijd = new Date(v.t).toISOString().slice(5, 16).replace('T', ' ');
+  return `<div class="vs-kaart">
+    <div class="vs-kaart-kop"><span>${k}</span><span class="vs-label" style="color:${kl};background:${VS_BG[v.label]}">${v.label}</span></div>
+    <div class="vs-groot" style="color:${kl}">${Math.round(v.score)}<small>/100</small></div>
+    <div class="vs-balk"><div style="width:${v.score}%;background:${kl}"></div><i style="left:35%"></i><i style="left:65%"></i></div>
+    ${rijen}
+    <div class="vs-som">50 + som onderdelen = ${nlGetal(v.score, 1)}</div>
+    <div class="vs-info">Afstand tot kijun: ${ka === ka ? nlGetal(ka, 2) + ' ATR' : '–'} <span style="opacity:.7">(informatie, telt niet mee)</span></div>
+    ${twist}
+    <div class="vs-info" style="opacity:.7">Laatste gesloten candle ${tijd} UTC · ${symbool || ''}</div>
+  </div>`;
+}
+function renderVsDetail(c) {
+  const el = document.getElementById('detailScores');
+  if (!el) return;
+  const sym = FAPI_SYMBOOL[c.bnSymbol];
+  const kaarten = VS_TFS.map(tf => vsKaart(tf.k, c.vs && c.vs[tf.k], sym)).join('');
+  const overig = [['tf_1h','1H'],['tf_3d','3D'],['tf_1w','1W'],['tf_2w','2W']].map(([key, lbl]) => {
+    const v = c[key] && c[key].vs;
+    return v ? `<span class="vs-chip" style="color:${VS_KLEUR[v.label]}" title="${lbl}: ${v.score.toFixed(1)} (${v.label}), ${c.exchange || 'spot'}-data">${lbl} ${Math.round(v.score)}</span>`
+             : `<span class="vs-chip" title="${lbl}: ${(c[key] && c[key].sigs && c[key].sigs[0] && c[key].sigs[0].t) || 'geen data'}">${lbl} –</span>`;
+  }).join('');
+  el.innerHTML = `<div class="vs-detail-kop">STRUCTUURSCORE <span>4H · 12H · 1D</span></div>
+    <div class="vs-kaarten">${kaarten}</div>
+    <div class="vs-overig">Overige timeframes (zelfde formule, ${c.exchange || 'spot'}-data): ${overig}</div>
+    <div class="vs-disclaimer">Score 0–100 = 50 + 50 × gemiddelde van zes onderdelen (elk −1…+1, max ±8,33 punten), gelijke gewichten.
+      Sterk ≥ 65 · neutraal 35–65 · zwak ≤ 35. Alleen gesloten candles van Binance USDT-M futures.
+      <b>Beschrijvend, geen koopsignaal</b>: het onderzoek vond geen onderbouwde voorspellende waarde.</div>`;
 }
 
 
@@ -3654,7 +3586,7 @@ function loadPortfolio() {
 }
 
 function resetAndReload() {
-  if (!confirm('Reset opgeslagen portfolio data en herlaad met de nieuwste screenshot-data?')) return;
+  if (!confirm('Opgeslagen portfolio data wissen en de pagina herladen?')) return;
   try { localStorage.removeItem('ichimoku_portfolio'); } catch(e) {}
   PORTFOLIO = [];
   location.reload();
@@ -3672,95 +3604,6 @@ function removeHolding(idx) {
   PORTFOLIO.splice(idx, 1);
   savePortfolio();
   refreshPortfolioUI();
-}
-
-// ═══════════════════════════════════════════════════════════
-// FILE UPLOAD → Claude Vision API reads portfolio screenshot
-// ═══════════════════════════════════════════════════════════
-async function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  // Show preview
-  const preview = document.getElementById('uploadPreview');
-  const reader = new FileReader();
-  reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
-  reader.readAsDataURL(file);
-
-  // Convert to base64
-  const base64 = await fileToBase64(file);
-  const mediaType = file.type || 'image/png';
-
-  // Show loading state in upload zone
-  const zone = document.getElementById('uploadZone');
-  zone.style.borderColor = 'var(--acc)';
-
-  try {
-    const extractedData = await extractPortfolioFromImage(base64, mediaType);
-    if (extractedData && extractedData.length > 0) {
-      // Merge with existing (avoid duplicates by symbol)
-      for (const item of extractedData) {
-        const existing = PORTFOLIO.findIndex(p => p.symbol.toUpperCase() === item.symbol.toUpperCase());
-        if (existing >= 0) {
-          PORTFOLIO[existing] = { ...PORTFOLIO[existing], ...item };
-        } else {
-          PORTFOLIO.push(item);
-        }
-      }
-      // Enrich with current prices from scanner data
-      enrichWithPrices();
-      savePortfolio();
-      refreshPortfolioUI();
-    } else {
-      alert('Kon geen portfolio data uitlezen uit de afbeelding. Probeer een duidelijkere screenshot of voeg handmatig toe.');
-    }
-  } catch(e) {
-    alert('Fout bij verwerken: ' + e.message);
-  }
-  zone.style.borderColor = '';
-}
-
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = e => resolve(e.target.result.split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function extractPortfolioFromImage(base64, mediaType) {
-  // Direct Anthropic API is blocked by CORS in browser.
-  // Use the artifact API pattern with the dangerous-direct-browser-access header
-  try {
-    const prompt = `Analyseer deze crypto portfolio screenshot. Extraheer ALLE holdings als JSON array.
-Elk item: {"symbol":"BTC","amount":0.5,"avgBuy":45000,"currentPrice":77000,"value":38500}
-Gebruik null voor ontbrekende waarden. Negeer stablecoins. Antwoord ALLEEN met de JSON array.`;
-
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 800,
-        messages: [{ role:'user', content:[
-          { type:'image', source:{ type:'base64', media_type:mediaType, data:base64 }},
-          { type:'text', text:prompt }
-        ]}]
-      })
-    });
-    if (!resp.ok) throw new Error('API ' + resp.status);
-    const data = await resp.json();
-    const text = data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
-    return JSON.parse(text);
-  } catch(e) {
-    console.warn('Image extraction API failed:', e.message);
-    return null; // caller will show error
-  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -4114,8 +3957,7 @@ function renderDonut(sorted, COLORS, totalValue) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// AI PORTFOLIO ANALYSIS
-// Uses the claude.ai artifact API (proxied, no CORS issue)
+// PORTFOLIO ANALYSE — lokaal, regelgebaseerd (geen externe API, geen sleutels in de site)
 // ═══════════════════════════════════════════════════════════
 async function runAnalysis() {
   if (PORTFOLIO.length === 0) return;
@@ -4129,71 +3971,7 @@ async function runAnalysis() {
   await enrichAndRefresh();
 
   const totalValue = PORTFOLIO.reduce((s,h) => s + (h.value||0), 0);
-
-  // Build rich context for the AI
-  const portfolioLines = PORTFOLIO.map(h => {
-    const alloc = totalValue > 0 && h.value ? (h.value/totalValue*100).toFixed(1) : '?';
-    const ichi  = h.ichimoku;
-    const tfs = ichi
-      ? `1H:${ichi.tf_1h?.verdict||'?'} 4H:${ichi.tf_4h?.verdict||'?'} 12H:${ichi.tf_12h?.verdict||'?'} 1D:${ichi.tf_1d?.verdict||'?'} 3D:${ichi.tf_3d?.verdict||'?'} 1W:${ichi.tf_1w?.verdict||'?'} 2W:${ichi.tf_2w?.verdict||'?'} (score:${ichi.avgScore?.toFixed(1)||'?'})`
-      : 'geen Ichimoku data';
-    const pnlStr = h.pnlPct != null ? `P&L: ${h.pnlPct>=0?'+':''}${h.pnlPct.toFixed(1)}% ($${fmtP(Math.abs(h.pnl||0))})` : 'geen aankooprijs';
-    return `• ${h.symbol}: ${h.amount} @ $${fmtP(h.currentPrice||0)} = $${fmtP(h.value||0)} (${alloc}%) | ${pnlStr} | Ichimoku: ${tfs}`;
-  }).join('\n');
-
-  const scannerLines = DATA.slice(0,50).map(d =>
-    `• ${d.symbol.toUpperCase()} $${fmtP(d.price)} score:${d.avgScore.toFixed(1)} ${d.verdict.toUpperCase()} | 1H:${d.tf_1h?.verdict||'?'} 4H:${d.tf_4h?.verdict||'?'} 1D:${d.tf_1d?.verdict||'?'} 1W:${d.tf_1w?.verdict||'?'}`
-  ).join('\n');
-
-  const prompt = `Je bent een ervaren crypto trader gespecialiseerd in Ichimoku Cloud analyse. Geef concrete aanbevelingen in het Nederlands voor dit portfolio.
-
-PORTFOLIO (totaal: $${fmtP(totalValue)}):
-${portfolioLines}
-
-TOP 20 MARKT (voor rotatie-ideeën):
-${scannerLines}
-
-Geef 6-8 concrete aanbevelingen als JSON array. Elke aanbeveling:
-{
-  "type": "sell"|"buy"|"rotate"|"hold"|"warning",
-  "title": "Korte titel max 60 tekens",
-  "body": "2-4 zinnen uitleg met concrete redenering gebaseerd op Ichimoku signalen en P&L",
-  "token": "TOKEN of TOKEN→TOKEN2",
-  "priority": "hoog"|"middel"|"laag",
-  "chips": ["tag1","tag2","tag3"]
-}
-
-Analyseer: verkoopsignalen (bearish multi-TF), bijkoopmomenten (bullish), rotaties (zwak→sterk), concentratierisico (>50% in 1 coin), grote verliezen.
-Antwoord ALLEEN met de JSON array, geen markdown.`;
-
-  try {
-    // Use the Anthropic API via fetch with the proper headers
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 2000,
-        messages: [{ role:'user', content: prompt }]
-      })
-    });
-
-    if (!resp.ok) throw new Error(`API ${resp.status}: ${await resp.text()}`);
-    const data = await resp.json();
-    const text = data.content.map(c => c.text||'').join('').replace(/```json|```/g,'').trim();
-    const recos = JSON.parse(text);
-    renderAnalysis(recos, totalValue);
-
-  } catch(apiErr) {
-    console.warn('API call failed, using local analysis:', apiErr.message);
-    // Fallback: generate analysis locally based on Ichimoku data
-    const recos = generateLocalAnalysis(totalValue);
-    renderAnalysis(recos, totalValue);
-  }
+  renderAnalysis(generateLocalAnalysis(totalValue), totalValue);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -4387,23 +4165,6 @@ async function importFromKraken() {
     btn.textContent = '⟳ Importeer van Kraken';
   }
 }
-
-
-document.addEventListener('DOMContentLoaded', () => {
-  const zone = document.getElementById('uploadZone');
-  if (!zone) return;
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault();
-    zone.classList.remove('drag');
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      document.getElementById('fileInput').files = e.dataTransfer.files;
-      handleFileUpload({ target: { files: [file] } });
-    }
-  });
-});
 
 
 // ═══════════════════════════════════════════════════════════
@@ -4939,45 +4700,18 @@ switchTab = function(name, el) {
 loadAlerts();
 
 
-// Pre-load portfolio from latest screenshot (only if nothing saved yet)
-(function preloadPortfolio() {
-  if (PORTFOLIO.length > 0) {
-    // Always update amounts/avgBuy from latest screenshot, keep structure
-    const latest = [
-      { symbol:'BTC',   amount:0.05468,    avgBuy:100698.24 },
-      { symbol:'SUI',   amount:2972.563,   avgBuy:1.36      },
-      { symbol:'SOL',   amount:16.82056,   avgBuy:83.45     },
-      { symbol:'TAO',   amount:5.867638,   avgBuy:358.16    },
-      { symbol:'SYRUP', amount:4120.987,   avgBuy:0.3274    },
-      { symbol:'HYPE',  amount:22.25859,   avgBuy:37.96     },
-      { symbol:'ONDO',  amount:3315.132,   avgBuy:0.2677    },
-      { symbol:'NPC',   amount:51731.12,   avgBuy:0.005     },
-      { symbol:'ETH',   amount:0.01767,    avgBuy:2957.46   },
-    ];
-    for (const item of latest) {
-      const idx = PORTFOLIO.findIndex(p => p.symbol === item.symbol);
-      if (idx >= 0) {
-        PORTFOLIO[idx].amount = item.amount;
-        PORTFOLIO[idx].avgBuy = item.avgBuy;
-      } else {
-        PORTFOLIO.push({ ...item, currentPrice:null, value:null });
-      }
-    }
-    savePortfolio();
-    return;
-  }
-  PORTFOLIO = [
-    { symbol:'BTC',   amount:0.05468,    avgBuy:100698.24, currentPrice:null, value:null },
-    { symbol:'SUI',   amount:2972.563,   avgBuy:1.36,      currentPrice:null, value:null },
-    { symbol:'SOL',   amount:16.82056,   avgBuy:83.45,     currentPrice:null, value:null },
-    { symbol:'TAO',   amount:5.867638,   avgBuy:358.16,    currentPrice:null, value:null },
-    { symbol:'SYRUP', amount:4120.987,   avgBuy:0.3274,    currentPrice:null, value:null },
-    { symbol:'HYPE',  amount:22.25859,   avgBuy:37.96,     currentPrice:null, value:null },
-    { symbol:'ONDO',  amount:3315.132,   avgBuy:0.2677,    currentPrice:null, value:null },
-    { symbol:'NPC',   amount:51731.12,   avgBuy:0.005,     currentPrice:null, value:null },
-    { symbol:'ETH',   amount:0.01767,    avgBuy:2957.46,   currentPrice:null, value:null },
-  ];
-  savePortfolio();
+// Geen voorgeladen holdings: de portfolio staat alleen in de localStorage van de bezoeker.
+
+// Bot-tab: alleen voor wie zelf localStorage['vantage_bot_url'] zet (bv. de Tailscale-URL van het
+// privé botdashboard). Bezoekers zien niets; de scanner leest of toont verder niets van de bot.
+(function botTab() {
+  let u = null;
+  try { u = localStorage.getItem('vantage_bot_url'); } catch (e) { return; }
+  if (!u) return;
+  let url; try { url = new URL(u); } catch (e) { return; }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  const a = document.getElementById('botTab');
+  if (a) { a.href = url.href; a.style.display = 'flex'; }
 })();
 
 // Boot scanner — enriches portfolio with live prices when complete
