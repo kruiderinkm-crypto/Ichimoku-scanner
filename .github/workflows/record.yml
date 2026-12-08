@@ -1,0 +1,66 @@
+# Vantage Record: legt elke dag de 1D-structuurscore per coin vast en beoordeelt die na 9 dagen.
+# Alleen toevoegen aan record/*.csv; bestaande regels worden nooit gewijzigd of verwijderd (stap "Controle").
+name: Record
+
+on:
+  schedule:
+    - cron: '10 0 * * *'          # dagelijks 00:10 UTC (de dagcandle sluit om 00:00 UTC)
+  workflow_dispatch:              # handmatig starten via Actions → Record → Run workflow
+
+permissions:
+  contents: write                 # nodig om record/*.csv terug te zetten in de repo
+
+concurrency:
+  group: vantage-record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bereikbaarheid Binance (informatie)
+        run: |
+          fapi=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://fapi.binance.com/fapi/v1/ping || true)
+          spot=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://data-api.binance.vision/api/v3/ping || true)
+          echo "fapi.binance.com: HTTP $fapi"
+          echo "data-api.binance.vision: HTTP $spot"
+          {
+            echo "### Bereikbaarheid vanaf deze runner"
+            echo "- fapi.binance.com (futures): HTTP $fapi"
+            echo "- data-api.binance.vision (spot): HTTP $spot"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Scores vastleggen en beoordelen
+        run: node scripts/record.js
+
+      - name: Controle alleen toevoegen
+        run: |
+          git diff --numstat -- record/ | tee /tmp/numstat
+          if awk '$2 != 0 { bad=1 } END { exit !bad }' /tmp/numstat; then
+            echo "::error::Er zijn regels in record/ gewijzigd of verwijderd. Niets vastgelegd."
+            exit 1
+          fi
+
+      - name: Vastleggen
+        run: |
+          if git diff --quiet -- record/; then
+            echo "Geen nieuwe regels."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add record/
+          git commit -m "Record: scores $(date -u +%Y-%m-%d)"
+          for poging in 1 2 3 4; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            sleep $((poging * 5))
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
