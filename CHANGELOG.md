@@ -1,6 +1,6 @@
 # Changelog
 
-## Branch `vantage-structuurscore` (nog niet op `main`)
+## Vantage-structuurscore: vier tabbladen en Record (gemerged naar `main` op 2026-12-08)
 
 ### Veranderd
 - **Score:** de scanner rekent alleen nog met de Ichimoku-structuurscore uit `js/ichimoku.js`: 50 + 50 × het gemiddelde van C1–C6, op 4H, 12H en 1D, alleen op gesloten candles (minstens 130 per timeframe).
@@ -64,6 +64,4 @@ python3 -m http.server 8000
 ```
 Open daarna `http://localhost:8000/scanner.html`, en op de telefoon in hetzelfde netwerk `http://<ip-van-de-computer>:8000/scanner.html`.
 
-De tests staan in `README.md`, onder "Testen". De Record-data (`record/*.csv`) wordt op deze branch geschreven zolang de workflow daar draait. Na het mergen draait de geplande run op `main`.
-
-Haal na het mergen de `push`-trigger voor `vantage-structuurscore` uit `record.yml`; die is alleen voor het testen.
+De tests staan in `README.md`, onder "Testen". De geplande Record-run (00:10 UTC) draait vanaf `main`; de push-trigger die alleen voor het testen op de branch bestond, is vóór het mergen verwijderd.

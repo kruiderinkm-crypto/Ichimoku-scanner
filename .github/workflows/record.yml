@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: '10 0 * * *'          # dagelijks 00:10 UTC (de dagcandle sluit om 00:00 UTC)
   workflow_dispatch:              # handmatig starten via Actions → Record → Run workflow
-  push:                           # alleen om de Action op de testbranch te proberen vóór het mergen
-    branches: [vantage-structuurscore]
-    paths: ['.github/workflows/record.yml', 'scripts/record.js']
 
 permissions:
   contents: write                 # nodig om record/*.csv terug te zetten in de repo
